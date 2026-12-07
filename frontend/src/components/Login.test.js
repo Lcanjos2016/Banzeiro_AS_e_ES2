@@ -49,11 +49,12 @@ describe("Login", () => {
     expect(password).toHaveAttribute("type", "password");
   });
 
-  test("faz login, cria documento ausente do usuario e navega para dashboard", async () => {
+  test("CT-003: autentica usuario verificado, cria perfil ausente e navega para dashboard", async () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: {
         uid: "user-1",
         email: "usuario@banzeiro.com",
+        emailVerified: true,
         displayName: "Usuario",
         photoURL: ""
       }
@@ -91,7 +92,7 @@ describe("Login", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
   });
 
-  test("mostra alerta quando o login falha", async () => {
+  test("CT-004: mostra alerta e nao autentica quando as credenciais falham", async () => {
     signInWithEmailAndPassword.mockRejectedValue(new Error("Credenciais invalidas"));
 
     render(<Login />);
