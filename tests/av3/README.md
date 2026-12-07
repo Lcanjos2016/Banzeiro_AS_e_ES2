@@ -32,3 +32,6 @@ npm test -- --runInBand
 Um CT só é aprovado depois da execução integral das pré-condições, entradas, passos e resultados esperados da AV2. Testes com mocks validam apenas a resposta simulada e não comprovam integração real com Firebase ou OpenWeather.
 
 Os CTs sem automação permanecem documentados como pendentes/bloqueados. Não há testes vazios ou fictícios para simular cobertura.
+
+
+A suíte foi reorganizada em arquivos individuais por cenário; a execução de validação foi solicitada após essa alteração.
