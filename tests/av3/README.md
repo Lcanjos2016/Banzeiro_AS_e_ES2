@@ -42,3 +42,5 @@ Os CTs de validação visual/acessibilidade, precisão superior a 98%, usabilida
 Execução registrada: [GitHub Actions – workflow 47891349687](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/47891349687).
 
 A execução automatizada terminou com 14 testes frontend e 4 testes backend aprovados, além do build do frontend concluído. O relatório separa esses resultados dos CTs completos da AV2: os testes automatizados utilizam mocks e não substituem as execuções integradas e manuais pendentes.
+
+A matriz de rastreabilidade também está incorporada à seção 5 do relatório de execução, mantendo os 19 CTs, requisitos AV2, artefatos localizados, cobertura observada e status de execução. A versão independente permanece em `matriz-rastreabilidade.md`.
