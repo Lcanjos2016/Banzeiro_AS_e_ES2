@@ -124,7 +124,7 @@ Não foi registrado defeito como confirmado por execução manual, pois os CTs c
 | CT-008 | Código meteorológico consultado usa OpenWeather; não há comprovação de API de órgão oficial. | Alto: integração descrita no RF06 não comprovada. | Definir fonte oficial e registrar endpoint, parâmetros, status e origem. |
 | CT-011 / CT-016 | Não foi localizado mecanismo explícito de cache/sincronização automática após reconexão. | Alto: continuidade de informação durante falhas não demonstrada. | Definir comportamento offline e testar perda/retorno de conexão. |
 | CT-017 | Validação do painel não rejeita explicitamente valor negativo. | Alto: dado hidrológico inválido pode ser persistido. | Adicionar limite de domínio e testar em banco isolado. |
-| Dependências | O `npm install` do frontend e o `npm ci` do backend emitiram avisos de vulnerabilidade da árvore de dependências. | Risco de segurança e manutenção; o aviso não prova, por si só, explorabilidade no sistema. | Executar `npm audit`, avaliar dependências transitivas e planejar atualizações compatíveis. |
+| Dependências | O `npm install` do frontend reportou 110 avisos na árvore de dependências (6 baixos, 58 moderados, 41 altos e 5 críticos). O `npm ci` do backend reportou 50 (1 baixo, 23 moderados, 21 altos e 5 críticos). | Risco de segurança e manutenção; são resultados de auditoria de dependências diretas/transitivas e não provam, por si só, explorabilidade no sistema. | Executar `npm audit`, avaliar cada dependência afetada e planejar atualizações compatíveis. |
 
 Os achados acima são resultados de inspeção de código, não defeitos confirmados por execução. O detalhe técnico está em `tests/av3/inspecao-tecnica.md`.
 
