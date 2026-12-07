@@ -40,7 +40,7 @@ describe("Register", () => {
     updateProfile.mockResolvedValue(undefined);
   });
 
-  test("bloqueia cadastro sem cidade selecionada", () => {
+  test("CT-015 (cobertura parcial): bloqueia cadastro sem cidade selecionada", () => {
     render(<Register />);
 
     fireEvent.change(screen.getByPlaceholderText("Inserir Email"), {
@@ -55,7 +55,7 @@ describe("Register", () => {
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
   });
 
-  test("cria usuario, salva perfil e volta para a home", async () => {
+  test("CT-001 e CT-005 (parcial): cria usuario, salva perfil, solicita verificacao e volta para a home", async () => {
     createUserWithEmailAndPassword.mockResolvedValue({
       user: {
         uid: "user-2",
