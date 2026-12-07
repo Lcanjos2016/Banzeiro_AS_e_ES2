@@ -30,3 +30,15 @@ Os testes que usam mocks validam o comportamento do código sob respostas simula
 ## Limitações conhecidas
 
 Os CTs de validação visual/acessibilidade, precisão superior a 98%, usabilidade com participantes e resiliência de rede exigem procedimentos e evidências complementares, não sendo correto declará-los aprovados apenas por testes unitários simulados.
+
+
+## Documentos da entrega
+
+- `matriz-rastreabilidade.md`: matriz entre os 19 CTs da AV2 e a cobertura técnica existente.
+- `plano-execucao.md`: ambiente, comandos, preparação e critérios de registro.
+- `inspecao-tecnica.md`: lacunas e riscos encontrados por inspeção estática do código.
+- `relatorio-execucao.md`: execução CI em 07/12/2026, contagens, evidências e status dos CTs completos.
+
+Execução registrada: [GitHub Actions – workflow 47891349687](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/47891349687).
+
+A execução automatizada terminou com 14 testes frontend e 4 testes backend aprovados, além do build do frontend concluído. O relatório separa esses resultados dos CTs completos da AV2: os testes automatizados utilizam mocks e não substituem as execuções integradas e manuais pendentes.
