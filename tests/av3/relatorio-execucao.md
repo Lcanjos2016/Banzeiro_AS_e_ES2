@@ -65,12 +65,12 @@ npm test -- --passWithNoTests
 
 | Arquivo | Resultado observado |
 |---|---|
-| `frontend/src/components/Home.test.js` | 2 testes aprovados |
-| `frontend/src/components/Register.test.js` | 4 testes aprovados |
-| `frontend/src/components/Login.test.js` | 3 testes aprovados |
-| `frontend/src/services/riverService.test.js` | 2 testes aprovados |
-| `frontend/src/services/weatherService.test.js` | 3 testes aprovados |
-| `backend/index.test.js` | 4 testes aprovados |
+| `frontend/src/tests/regressao/Home.test.js` | 2 testes aprovados |
+| `frontend/src/tests/av3/CT-001.test.js`, `CT-002.test.js` e `CT-015.test.js` | 4 testes aprovados |
+| `frontend/src/tests/av3/CT-003.test.js` e `CT-004.test.js`; visibilidade da senha em `frontend/src/tests/regressao/LoginVisibility.test.js` | 3 testes aprovados |
+| `frontend/src/tests/regressao/RiverService.test.js` | 2 testes aprovados |
+| `frontend/src/tests/av3/CT-006.test.js` e `CT-007.test.js`; teste complementar em `frontend/src/tests/regressao/WeatherServiceRain.test.js` | 3 testes aprovados |
+| arquivos individuais em `backend/tests/` | 4 testes aprovados |
 
 Os logs do workflow são a evidência da execução. O link da execução acima permite consultar as saídas do GitHub Actions para os jobs `frontend` e `backend`.
 
@@ -139,3 +139,8 @@ Os principais impedimentos para declarar os CTs completos como aprovados são a 
 - UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Documentação de Testes – Sistema BANZEIRO: AV2 – Base de testes, casos, procedimentos e avaliação da testabilidade**. Documento revisado fornecido para a atividade.
 - UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Critérios de Correção – AV3**. Documento fornecido para a atividade.
 - BANZEIRO. Repositório de código-fonte e execução automatizada. [GitHub – Banzeiro_AS_e_ES2](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2).
+
+
+## 9. Organização individual dos casos de teste
+
+Os 19 casos da AV2 estão separados em arquivos individuais em `tests/av3/casos/`, identificados de `CT-001.md` a `CT-019.md`. Os sete cenários que possuem automação parcial foram separados em arquivos Jest independentes em `frontend/src/tests/av3/`. Testes auxiliares de regressão e do backend também foram divididos por cenário. Casos sem automação permanecem documentados como pendentes ou bloqueados, sem criação de testes vazios.
