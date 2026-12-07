@@ -9,7 +9,7 @@ describe("getWeather", () => {
     jest.restoreAllMocks();
   });
 
-  test("normaliza os dados retornados pela OpenWeather", async () => {
+  test("CT-006 (parcial): normaliza os dados meteorologicos retornados pela OpenWeather", async () => {
     fetch.mockResolvedValue({
       json: jest.fn().mockResolvedValue({
         name: "Itacoatiara",
@@ -58,7 +58,7 @@ describe("getWeather", () => {
     expect(weather.rain).toBe(0);
   });
 
-  test("normaliza a previsao por horarios das proximas 24 horas", async () => {
+  test("CT-007 (parcial): normaliza os horarios retornados pela API", async () => {
     fetch.mockResolvedValue({
       json: jest.fn().mockResolvedValue({
         list: [
