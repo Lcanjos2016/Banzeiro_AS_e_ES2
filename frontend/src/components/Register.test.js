@@ -109,4 +109,62 @@ describe("Register", () => {
     );
     expect(mockNavigate).toHaveBeenCalledWith("/");
   });
+
+  test("CT-002 (cobertura parcial): rejeita e-mail duplicado sem salvar novo perfil", async () => {
+    createUserWithEmailAndPassword.mockRejectedValue(
+      new Error("Firebase: Error (auth/email-already-in-use).")
+    );
+
+    render(<Register />);
+
+    fireEvent.change(screen.getByPlaceholderText("Nome completo"), {
+      target: { value: "Joao Pereira" }
+    });
+    fireEvent.change(screen.getByPlaceholderText("Inserir Email"), {
+      target: { value: "joao.pereira@email.com" }
+    });
+    fireEvent.change(screen.getByPlaceholderText("Criar Senha"), {
+      target: { value: "Senha@123" }
+    });
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "Itacoatiara-AM" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar Conta" }));
+
+    await waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(
+        "Erro: Firebase: Error (auth/email-already-in-use)."
+      );
+    });
+
+    expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(
+      { name: "auth" },
+      "joao.pereira@email.com",
+      "Senha@123"
+    );
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  test("CT-015 (cobertura parcial): rejeita senha inferior a seis caracteres", () => {
+    render(<Register />);
+
+    fireEvent.change(screen.getByPlaceholderText("Inserir Email"), {
+      target: { value: "novo@banzeiro.com" }
+    });
+    fireEvent.change(screen.getByPlaceholderText("Criar Senha"), {
+      target: { value: "123" }
+    });
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "Itacoatiara-AM" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar Conta" }));
+
+    expect(window.alert).toHaveBeenCalledWith(
+      "Senha deve ter no mínimo 6 caracteres."
+    );
+    expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
 });
