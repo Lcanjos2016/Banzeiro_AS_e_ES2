@@ -55,7 +55,7 @@ describe("Register", () => {
     expect(createUserWithEmailAndPassword).not.toHaveBeenCalled();
   });
 
-  test("CT-001 e CT-005 (parcial): cria usuario, salva perfil, solicita verificacao e volta para a home", async () => {
+  test("CT-001: cria usuario, salva perfil, solicita verificacao por e-mail e volta para a home", async () => {
     createUserWithEmailAndPassword.mockResolvedValue({
       user: {
         uid: "user-2",
