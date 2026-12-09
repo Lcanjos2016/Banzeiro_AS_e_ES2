@@ -353,9 +353,10 @@
           <table id="tabelaRegistros" aria-live="polite">
             <thead>
               <tr>
-                <th>Data</th>
+                <th>Data da medição</th>
                 <th>Rio</th>
                 <th style="text-align:right;">Nível (m)</th>
+                <th>Registrado em</th>
                 <th style="text-align:right;">Ações</th>
               </tr>
             </thead>
@@ -405,7 +406,8 @@
       getDocs,
       deleteDoc,
       updateDoc,
-      doc
+      doc,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     // configuração do Firebase (mantive a sua)
@@ -462,6 +464,19 @@
       return d.toLocaleDateString("pt-BR");
     }
 
+    function formatDateTime(value) {
+      if (!value) return "—";
+      const date = value.toDate ? value.toDate() : new Date(value);
+      if (Number.isNaN(date.getTime())) return "—";
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
     function formatNumber(v) {
       if (v === null || v === undefined || v === "") return "—";
       return Number(v).toFixed(2).replace(".", ",");
@@ -501,7 +516,13 @@
         msgEl.textContent = "";
         const rio = selectRio === "Outros" ? outro : selectRio;
         const ref = collection(db, "nivel_rio", local, "registros");
-        await addDoc(ref, { cidade: local, rio, nivel, data });
+        await addDoc(ref, {
+          cidade: local,
+          rio,
+          nivel,
+          data,
+          registradoEm: serverTimestamp()
+        });
         showToast("Registro salvo com sucesso.", true);
         clearForm();
         listarRegistros(); // atualizar a lista
@@ -546,7 +567,7 @@
       if (filtered.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.setAttribute("colspan", 4);
+        td.setAttribute("colspan", 5);
         td.style.textAlign = "center";
         td.style.padding = "18px";
         td.style.color = "rgba(255,255,255,0.6)";
@@ -571,6 +592,10 @@
         tdNivel.style.textAlign = "right";
         tdNivel.textContent = formatNumber(item.nivel);
         tr.appendChild(tdNivel);
+
+        const tdRegistradoEm = document.createElement("td");
+        tdRegistradoEm.textContent = formatDateTime(item.atualizadoEm || item.registradoEm);
+        tr.appendChild(tdRegistradoEm);
 
         const tdActions = document.createElement("td");
         tdActions.style.textAlign = "right";
@@ -650,7 +675,12 @@
 
       try {
         const ref = doc(db, "nivel_rio", cidadeAtual, "registros", registroSelecionado);
-        await updateDoc(ref, { rio, nivel, data });
+        await updateDoc(ref, {
+          rio,
+          nivel,
+          data,
+          atualizadoEm: serverTimestamp()
+        });
         document.getElementById("editModal").style.display = "none";
         document.getElementById("editModal").setAttribute("aria-hidden", "true");
         showToast("Registro atualizado.", true);
