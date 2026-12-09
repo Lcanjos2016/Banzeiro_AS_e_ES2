@@ -30,14 +30,14 @@ describe("CT-005 — Bloquear login antes da verificação da conta", () => {
     signInWithEmailAndPassword.mockResolvedValue({
       user: {
         uid: "user-unverified",
-        email: "nao.verificado@banzeiro.com",
+        email: "joao.pereira@email.com",
         emailVerified: false
       }
     });
 
     render(<Login />);
     fireEvent.change(screen.getByPlaceholderText("Seu e-mail"), {
-      target: { value: "nao.verificado@banzeiro.com" }
+      target: { value: "joao.pereira@email.com" }
     });
     fireEvent.change(screen.getByPlaceholderText("Sua senha"), {
       target: { value: "Senha@123" }
@@ -52,4 +52,37 @@ describe("CT-005 — Bloquear login antes da verificação da conta", () => {
     expect(setDoc).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
+ 
+  test("permite login quando a conta já está verificada", async () => {
+    signInWithEmailAndPassword.mockResolvedValue({
+      user: {
+        uid: "user-verified",
+        email: "joao.pereira@email.com",
+        emailVerified: true,
+        displayName: "João Pereira",
+        photoURL: ""
+      }
+    });
+    getDoc.mockResolvedValue({ exists: () => true });
+
+    render(<Login />);
+    fireEvent.change(screen.getByPlaceholderText("Seu e-mail"), {
+      target: { value: "joao.pereira@email.com" }
+    });
+    fireEvent.change(screen.getByPlaceholderText("Sua senha"), {
+      target: { value: "Senha@123" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+    await waitFor(() => {
+      expect(signInWithEmailAndPassword).toHaveBeenCalledWith(
+        { name: "auth" },
+        "joao.pereira@email.com",
+        "Senha@123"
+      );
+    });
+    expect(signOut).not.toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
+  });
+
 });
