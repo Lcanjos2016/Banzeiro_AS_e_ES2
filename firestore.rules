@@ -13,6 +13,15 @@ service cloud.firestore {
         && request.auth.token.email == "lc.anjos2016@hotmail.com";
     }
 
+    function validRiverMeasurement() {
+      return request.resource.data.nivel is number
+        && request.resource.data.nivel >= 0
+        && request.resource.data.rio is string
+        && request.resource.data.rio.size() > 0
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0;
+    }
+
     // Cada usuário pode criar e manter somente o próprio perfil.
     match /users/{userId} {
       allow create, read, update: if isAuthenticated()
@@ -21,14 +30,15 @@ service cloud.firestore {
     }
 
     // Usuários autenticados podem consultar níveis; somente o administrador
-    // verificado pode cadastrar, editar ou excluir medições.
+    // verificado pode gravar. O servidor rejeita níveis não numéricos ou negativos.
     match /nivel_rio/{cidade}/registros/{registroId} {
       allow read: if isAuthenticated();
-      allow create, update, delete: if isVerifiedAdministrator();
+      allow create, update: if isVerifiedAdministrator() && validRiverMeasurement();
+      allow delete: if isVerifiedAdministrator();
     }
 
-    // Os alertas são lidos por usuários autenticados; gravações do backend
-    // usam Firebase Admin SDK e não dependem destas regras de cliente.
+    // Alertas são consultados por usuários autenticados. Gravações feitas pelo
+    // backend com Firebase Admin SDK não são controladas por estas regras.
     match /alerts/{alertId} {
       allow read: if isAuthenticated();
       allow write: if false;
