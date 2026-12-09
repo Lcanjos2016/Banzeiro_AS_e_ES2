@@ -8,15 +8,15 @@ jest.mock("../../firebase",()=>({auth:{name:"auth"},db:{name:"db"}}));
 jest.mock("firebase/auth",()=>({signInWithEmailAndPassword:jest.fn(),signOut:jest.fn()}));
 jest.mock("firebase/firestore",()=>({doc:jest.fn(),getDoc:jest.fn(),setDoc:jest.fn()}));
 describe("CT-003 — login válido",()=>{
- beforeEach(()=>{jest.clearAllMocks();window.alert=jest.fn();window.console.error=jest.fn();window.console.warn=jest.fn();doc.mockReturnValue({path:"users/user-1"});getDoc.mockResolvedValue({exists:()=>false});setDoc.mockResolvedValue();});
+ beforeEach(()=>{jest.clearAllMocks();window.alert=jest.fn();window.console.error=jest.fn();window.console.warn=jest.fn();doc.mockReturnValue({path:"users/user-ct003"});getDoc.mockResolvedValue({exists:()=>false});setDoc.mockResolvedValue();});
  test("autentica usuário verificado e navega ao dashboard",async()=>{
-  signInWithEmailAndPassword.mockResolvedValue({user:{uid:"user-1",email:"usuario@banzeiro.com",emailVerified:true,displayName:"Usuario",photoURL:""}});
+  signInWithEmailAndPassword.mockResolvedValue({user:{uid:"user-ct003",email:"joao.pereira@email.com",emailVerified:true,displayName:"João Pereira",photoURL:""}});
   render(<Login/>);
-  fireEvent.change(screen.getByPlaceholderText("Seu e-mail"),{target:{value:"usuario@banzeiro.com"}});
-  fireEvent.change(screen.getByPlaceholderText("Sua senha"),{target:{value:"123456"}});
+  fireEvent.change(screen.getByPlaceholderText("Seu e-mail"),{target:{value:"joao.pereira@email.com"}});
+  fireEvent.change(screen.getByPlaceholderText("Sua senha"),{target:{value:"Senha@123"}});
   fireEvent.click(screen.getByRole("button",{name:"Entrar"}));
-  await waitFor(()=>expect(signInWithEmailAndPassword).toHaveBeenCalledWith({name:"auth"},"usuario@banzeiro.com","123456"));
-  expect(setDoc).toHaveBeenCalledWith({path:"users/user-1"},expect.objectContaining({uid:"user-1",email:"usuario@banzeiro.com",nome:"Usuario"}));
+  await waitFor(()=>expect(signInWithEmailAndPassword).toHaveBeenCalledWith({name:"auth"},"joao.pereira@email.com","Senha@123"));
+  expect(setDoc).toHaveBeenCalledWith({path:"users/user-ct003"},expect.objectContaining({uid:"user-ct003",email:"joao.pereira@email.com",nome:"João Pereira"}));
   expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
  });
 });
