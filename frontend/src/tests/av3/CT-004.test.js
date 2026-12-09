@@ -4,7 +4,7 @@ import Login from "../../components/Login";
 const mockNavigate=jest.fn();
 jest.mock("react-router-dom",()=>({useNavigate:()=>mockNavigate}));
 jest.mock("../../firebase",()=>({auth:{name:"auth"},db:{name:"db"}}));
-jest.mock("firebase/auth",()=>({signInWithEmailAndPassword:jest.fn()}));
+jest.mock("firebase/auth",()=>({signInWithEmailAndPassword:jest.fn(),signOut:jest.fn()}));
 jest.mock("firebase/firestore",()=>({doc:jest.fn(),getDoc:jest.fn(),setDoc:jest.fn()}));
 describe("CT-004 — senha inválida",()=>{
  beforeEach(()=>{jest.clearAllMocks();window.alert=jest.fn();window.console.error=jest.fn();window.console.warn=jest.fn();});
