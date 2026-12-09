@@ -1,18 +1,20 @@
 # Análise de consistência entre Requisitos, Plano AV1, Casos AV2 e implementação — BANZEIRO
 
-**Base documental:** Requisitos do Sistema BANZEIRO (PDF de 2 páginas); Plano de Teste de Software AV1, versão 2.0 (PDF de 42 páginas); Documentação de Testes AV2 (PDF de 67 páginas); Critérios de Correção AV3 (documento do professor).  
-**Base técnica:** branch `testes/av3-banzeiro` do repositório GitHub.
+**Fontes:** Documento de Requisitos (2 páginas); Plano de Teste AV1, versão 2.0 (42 páginas); Casos de Teste AV2 (67 páginas); Critérios de Correção AV3 (documento do professor).  
+**Base técnica:** repositório Lcanjos2016/Banzeiro_AS_e_ES2, branch testes/av3-banzeiro.
 
-## 1. Regra de precedência utilizada
+## 1. Precedência documental
 
-1. O PDF de Requisitos define os identificadores oficiais dos requisitos do sistema.
-2. A AV2 define os 19 casos de teste, os IDs CT-001 a CT-019, pré-condições, entradas, passos e resultados esperados que devem ser implementados na AV3.
-3. O Plano AV1 define estratégia, ambiente planejado, ferramentas, critérios de entrada/saída e organização do projeto. Onde sua matriz antiga divergir dos requisitos oficiais ou da AV2, a divergência é registrada e não substitui os identificadores da AV2.
-4. Os Critérios AV3 definem como avaliar fidelidade, execução, evidências, rastreabilidade e relatório.
+1. O PDF de Requisitos é a fonte oficial para IDs RF/RNF e suas descrições.
+2. A AV2 é a fonte oficial para os 19 CTs, seus IDs, requisitos associados, pré-condições, entradas, passos e resultados esperados.
+3. A AV1 é a fonte de planejamento: escopo, estratégia, ambiente previsto, critérios de entrada/saída, equipe, recursos e riscos.
+4. Os Critérios AV3 determinam como avaliar implementação, execução, evidências, rastreabilidade e relatório.
 
-## 2. Identificadores oficiais dos requisitos
+Quando a matriz antiga da AV1 divergir do Documento de Requisitos ou da AV2, a AV3 mantém os códigos oficiais e os CT-001 a CT-019 da AV2.
 
-| Identificador | Descrição oficial |
+## 2. Requisitos oficiais
+
+| ID | Descrição |
 |---|---|
 | RF01 | Permitir cadastro de usuários. |
 | RF02 | Autenticar usuários via e-mail. |
@@ -27,34 +29,42 @@
 | RNF02 | Precisão superior a 98% para dados meteorológicos/hidrológicos. |
 | RNF03 | Interface acessível, linguagem simples e ícones. |
 
-## 3. Divergências encontradas e tratamento
+## 3. Divergências e decisões da AV3
 
-| Tema | AV1 / AV2 / Requisitos | Código observado | Tratamento adotado na AV3 |
+| Tema | Documentos | Código/estado atual da branch | Tratamento |
 |---|---|---|---|
-| Verificação de conta | Requisito oficial RNF01; AV2 CT-005 e CT-018. A matriz antiga da AV1 criou RF10 para essa função. | O login agora verifica `emailVerified`, encerra a sessão quando falso e possui teste unitário simulado. | Padronizar para RNF01. Bloqueio pré-verificação está implementado na branch; envio/abertura de link válido e cenário expirado ainda exigem Firebase/e-mail integrados. |
-| Precisão | Requisito oficial RNF02; AV2 CT-013 usa 50 pares e cálculo >98%. | Não há amostra pareada nem rotina/evidência de precisão no repositório. | Não atribuir a RNF01. Manter CT-013 bloqueado até definição de fontes, tolerâncias e dados independentes. |
-| Interface acessível | Requisito oficial RNF03; AV2 CT-012/CT-014 também se relacionam a RF04/RF07. | Há ícones e textos, mas não há medição WCAG nem sessão de usabilidade documentada. | Manter CT-012 e CT-014 pendentes de medição e participantes reais. |
-| Serviço meteorológico | AV1 cita Open-Meteo; AV2 CT-008 exige API meteorológica oficial efetivamente adotada. | `weatherService.js` usa OpenWeather, coordenadas fixas de Itacoatiara e uma chave de API no código cliente. | Registrar divergência explícita; restringir/rotacionar a chave e avaliar proxy server-side. Não afirmar que OpenWeather atende ao requisito de órgão oficial. CT-008 permanece pendente até decisão e integração documentada. |
-| Banco de dados | AV1 descreve Firebase Realtime Database. | Código cliente e backend usam Cloud Firestore. | Documentar a divergência de arquitetura; requisitos não fixam banco. Confirmar a decisão atual com a equipe e atualizar a documentação arquitetural. |
-| Versão de referência | AV1 item de teste cita versão 3.0.0. | Os `package.json` observados indicam frontend e backend em versão 1.0.0, sem identificador de release único de produto. | A versão 3.0.0 não pode ser declarada como testada sem tag/build verificável. Registrar commit e workflow efetivamente executados; pedir confirmação da versão funcional do produto. |
-| Ambiente | AV1 planeja Windows 11, Chrome/Firefox, VS Code e Node 26.13.1. | O CI usa Ubuntu 26.04.1, Node 20.20.2 e npm 10.8.2. | Separar ambiente planejado de ambiente CI real. Não declarar navegador local como testado se não houve execução manual registrada. |
-| Identificadores da AV1 | AV1 possui grupos antigos CT01–CT09 em uma tabela agregada e mapeamentos inconsistentes. | AV2 definiu 19 casos CT-001 a CT-019. | A AV3 preserva CT-001 a CT-019 da AV2; os testes backend auxiliares são identificados como regressão/auxiliares, não como CTs da AV2. |
+| Verificação de conta | Requisito oficial RNF01; AV2 CT-005 e CT-018. A matriz antiga da AV1 criou RF10 para essa função. | Login verifica emailVerified, faz signOut quando falso e tem teste unitário simulado. | AV3 mantém RNF01. Bloqueio pré-verificação implementado; envio/abertura de link válido e cenário expirado ainda exigem Firebase/e-mail reais. |
+| Precisão | RNF02 >98%; AV2 CT-013 exige ao menos 50 pares e cálculo >98%. | Não existe amostra pareada nem memória de cálculo no repositório. | Não afirmar precisão comprovada. CT-013 bloqueado até definição de fontes, tolerâncias e dados independentes. |
+| Interface acessível | RNF03 e RF04; AV2 CT-012 usa WCAG 4,5:1. | Interface possui ícones/textos, mas não há medições documentadas. | CT-012 depende de inspeção WCAG; CT-014 depende de cinco participantes. |
+| API meteorológica | AV1 cita Open-Meteo; AV2 CT-008 requer API oficial efetivamente configurada. | weatherService.js usa OpenWeather e coordenadas fixas de Itacoatiara. | Divergência registrada. Não classificar OpenWeather como órgão oficial. CT-008 não executado até decisão e contrato documentados. |
+| Banco de dados | AV1 cita Firebase Realtime Database. | Código usa Cloud Firestore no frontend e Firebase Admin/Firestore no backend. | Divergência arquitetural a confirmar; requisitos não prescrevem tecnologia de persistência. |
+| Versão | AV1 identifica versão de item de teste como 3.0.0. | package.json de frontend/backend indica 1.0.0; não há tag de release do produto vinculada às evidências. | Não declarar 3.0.0 testada sem build/tag verificável. Associar resultados ao commit e workflow efetivos. |
+| Ambiente | AV1 prevê Windows 11, Chrome/Firefox e Node 26.13.1. | GitHub Actions usa Ubuntu 26.04.1, Node 20.20.2 e npm 10.8.2. | Declarar separadamente ambiente planejado e CI. Não afirmar teste manual local sem evidência. |
+| Dependências | Lockfile frontend está versionado. | npm ci do frontend falha porque falta a entrada yaml@2.9.1; npm install é usado no CI frontend. Backend usa npm ci. | Pendência: sincronizar package-lock.json com package.json para retornar à instalação determinística. |
+| Painel/segurança | AV2 CT-010 exige bloquear usuário comum; CT-017 rejeita valores inválidos. | Branch exige login administrativo verificado; regras Firestore restringem gravação ao admin verificado e rejeitam nível não numérico/negativo. | Correção incluída na branch, ainda não implantada nem testada no Firebase Emulator/homologação. CT-010/017 continuam bloqueados para validação integrada. |
+| Nível/data-hora | AV2 CT-009 solicita valor e data/hora da atualização. | Painel grava registradoEm/atualizadoEm com serverTimestamp e exibe o horário. | Melhoria implementada; falta prova integrada de persistência e consulta comum. |
+| IDs dos CTs | AV1 contém grupos antigos CT01–CT09 e mapeamentos inconsistentes. AV2 contém CT-001 a CT-019. | Suíte individual usa IDs AV2. Testes backend e regressão são auxiliares. | AV3 preserva CT-001 a CT-019; auxiliares não são contados como CTs oficiais. |
 
-## 4. Relação entre os documentos e a suíte
+## 4. Mapeamento RNF correto
 
-A AV2 preserva os CTs CT-001 a CT-019. A AV3 mantém estes identificadores nos documentos individuais e na matriz. Os códigos de automação disponíveis são separados em arquivos próprios para CT-001, CT-002, CT-003, CT-004, CT-005, CT-006, CT-007 e CT-015. Os casos restantes permanecem documentados individualmente como execução manual/integrada pendente ou bloqueada quando falta condição segura ou dado de referência.
+- RNF01 = verificação de conta (CT-005 e CT-018).
+- RNF02 = precisão superior a 98% (CT-013).
+- RNF03 = interface acessível, linguagem simples e ícones (CT-012, CT-014 e CT-019).
 
-Os testes de regressão de Home, visibilidade da senha e serviços e os quatro testes do backend são testes auxiliares. Eles são úteis para a qualidade do produto, mas não são contados como novos CTs da AV2.
+A matriz antiga da AV1 criou RF10 para verificação de conta e trocou o sentido de RNF01/RNF02 em tabela agregada. Essa tabela não deve ser reproduzida na AV3.
 
-## 5. Limitações que não podem ser resolvidas apenas por alteração de teste
+## 5. Limitações remanescentes
 
-- CT-008 precisa de definição formal da API oficial e contrato de integração. Alterar apenas o teste para aceitar OpenWeather mascararia a divergência.
-- CT-013 depende de pelo menos 50 pares de dados de referência independentes e tolerâncias aprovadas.
-- CT-014 depende de cinco participantes reais, sem treinamento, e coleta consentida de tempo/resultados.
-- CT-010 e CT-017: a branch agora inclui autenticação do painel e regras Firestore que permitem leitura a usuários autenticados, gravação de níveis apenas ao administrador com e-mail verificado e rejeição de níveis não numéricos/negativos. Essas regras ainda não foram implantadas nem validadas no Emulator/homologação; os CTs continuam bloqueados para execução integrada.
-- CT-011 e CT-016 dependem de comportamento offline/cache/retry que não está demonstrado no código atual.
-- CT-019 depende de uma função de pesquisa de localidade que não foi localizada no dashboard atual.
+- CT-008: API oficial, endpoint e contrato ainda precisam de decisão formal.
+- CT-010/017: regras da branch precisam ser testadas no Emulator/homologação; ainda não foram implantadas.
+- CT-011/016: cache, sincronização online, retry e recuperação de serviço não estão comprovados.
+- CT-012: falta laudo de contraste WCAG.
+- CT-013: faltam 50 pares de dados independentes e tolerâncias.
+- CT-014: faltam cinco participantes e questionários.
+- CT-018: faltam links/contas de homologação para expirado e já utilizado.
+- CT-019: dashboard usa coordenadas fixas e não apresenta pesquisa de localidade.
+- O lockfile frontend precisa ser sincronizado para que npm ci volte a ser utilizado.
 
-## 6. Conclusão da análise de consistência
+## 6. Conclusão
 
-A matriz oficial da AV3 deve usar os IDs dos Requisitos e os 19 IDs da AV2. O Plano AV1 continua válido como referência de estratégia e governança, mas sua tabela antiga de mapeamento e seus IDs agrupados não substituem os casos aprovados na AV2. As divergências de fonte meteorológica, banco de dados e versão devem permanecer declaradas até confirmação formal pela equipe; não devem ser apagadas por suposição.
+A AV3 usa os IDs oficiais RF01–RF09/RNF01–RNF03 e CT-001–CT-019. A branch corrige validações de cadastro, bloqueio de conta não verificada, proteção do painel, regras Firestore, validação de nível negativo e timestamp das medições. As alterações de segurança ainda não foram implantadas nem validadas em homologação, e vários CTs dependem de APIs, dados externos, rede, acessibilidade ou participantes. Essas limitações permanecem explícitas, sem aprovação presumida.
