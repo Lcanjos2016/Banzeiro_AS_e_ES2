@@ -6,9 +6,9 @@ A matriz utiliza os IDs oficiais de requisitos e preserva os 19 CTs da AV2. A ex
 |---|---|---|---|---|
 | CT-001 | RF01 | frontend/src/tests/av3/CT-001.test.js | Cadastro/perfil/e-mail de verificação simulados; sem persistência real. | Parcial |
 | CT-002 | RF01 | frontend/src/tests/av3/CT-002.test.js | E-mail duplicado simulado, mensagem amigável, sem gravação; falta conta real/consulta ao banco. | Parcial |
-| CT-003 | RF02 | frontend/src/tests/av3/CT-003.test.js | Login de usuário verificado simulado; sem sessão Firebase real. | Parcial |
-| CT-004 | RF02 | frontend/src/tests/av3/CT-004.test.js | Rejeição simulada de senha inválida; sem sessão integrada. | Parcial |
-| CT-005 | RNF01/RF02 | frontend/src/tests/av3/CT-005.test.js | Bloqueio de conta não verificada com signOut; falta link e-mail real e login após verificação. | Parcial |
+| CT-003 | RF02 | frontend/src/tests/av3/CT-003.test.js | Login verificado com e-mail e senha exemplares da AV2, por Firebase simulado; sem sessão Firebase real. | Parcial |
+| CT-004 | RF02 | frontend/src/tests/av3/CT-004.test.js | Rejeição simulada usando e-mail e senha incorreta exemplares da AV2; sem sessão integrada. | Parcial |
+| CT-005 | RNF01/RF02 | frontend/src/tests/av3/CT-005.test.js | Bloqueio pré-verificação e login liberado no estado verificado, ambos simulados; falta enviar/abrir link real e validar pós-verificação integrada. | Parcial |
 | CT-006 | RF03 | frontend/src/tests/av3/CT-006.test.js | Normalização de resposta simulada; sem seleção Manaus, timestamp ou medida de 5 s. | Parcial |
 | CT-007 | RF09 | frontend/src/tests/av3/CT-007.test.js | Mapeamento de um item simulado; não verifica 24 intervalos 00h–23h. | Parcial |
 | CT-008 | RF06 | — | Integração com órgão oficial não executada; AV1 cita Open-Meteo, código usa OpenWeather. | Não executado |
