@@ -288,7 +288,18 @@
       </div>
     </header>
 
-    <main class="grid">
+    <section class="card" id="authArea" style="margin-bottom:20px;max-width:480px;">
+      <h2>Acesso administrativo</h2>
+      <label for="authEmail">E-mail</label>
+      <input type="email" id="authEmail" placeholder="E-mail do administrador" autocomplete="username" />
+      <label for="authPassword">Senha</label>
+      <input type="password" id="authPassword" placeholder="Senha" autocomplete="current-password" />
+      <button class="btn" id="btnEntrar" type="button">Entrar</button>
+      <button class="btn secondary" id="btnSair" type="button" style="display:none;">Sair</button>
+      <div id="authMsg" role="status" aria-live="polite" style="margin-top:12px;"></div>
+    </section>
+
+    <main class="grid" id="painelConteudo" style="display:none;">
       <!-- Formulário de registro -->
       <section class="card">
         <h2>Registrar Nível</h2>
@@ -382,6 +393,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       addDoc,
@@ -403,6 +420,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const ADMIN_EMAIL = "lc.anjos2016@hotmail.com";
 
     // elementos
     const rioSelect = document.getElementById("rio");
@@ -413,6 +432,12 @@
     const tabelaBody = document.querySelector("#tabelaRegistros tbody");
     const toast = document.getElementById("toast");
     const filterSearch = document.getElementById("filterSearch");
+    const authMsg = document.getElementById("authMsg");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const btnEntrar = document.getElementById("btnEntrar");
+    const btnSair = document.getElementById("btnSair");
+    const painelConteudo = document.getElementById("painelConteudo");
 
     let cidadeAtual = "";
     let registrosCache = []; // cache local para filtro/edição
@@ -640,8 +665,58 @@
     window.removerRegistro = removerRegistro;
     window.abrirEdicao = abrirEdicao;
 
-    // inicializa listagem vazia
-    listarRegistros();
+    btnEntrar.addEventListener("click", async () => {
+      authMsg.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      } catch (error) {
+        console.error("Erro de autenticação administrativa:", error);
+        authMsg.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
+        authMsg.style.color = "var(--danger)";
+      }
+    });
+
+    btnSair.addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      const isAdmin = Boolean(
+        user &&
+        user.email &&
+        user.email.toLowerCase() === ADMIN_EMAIL &&
+        user.emailVerified
+      );
+
+      if (user && !isAdmin) {
+        await signOut(auth);
+        painelConteudo.style.display = "none";
+        btnEntrar.style.display = "block";
+        btnSair.style.display = "none";
+        authMsg.textContent = "Acesso não autorizado. Somente administrador com e-mail verificado pode acessar o painel.";
+        authMsg.style.color = "var(--danger)";
+        return;
+      }
+
+      painelConteudo.style.display = isAdmin ? "grid" : "none";
+      btnEntrar.style.display = isAdmin ? "none" : "block";
+      btnSair.style.display = isAdmin ? "block" : "none";
+      authEmail.style.display = isAdmin ? "none" : "block";
+      authPassword.style.display = isAdmin ? "none" : "block";
+
+      if (isAdmin) {
+        authMsg.textContent = "Acesso administrativo autorizado.";
+        authMsg.style.color = "var(--success)";
+        await listarRegistros();
+      } else {
+        authMsg.textContent = "Entre com a conta administrativa verificada para continuar.";
+        authMsg.style.color = "var(--muted)";
+        tabelaBody.innerHTML = "";
+      }
+    });
+
+    // O conteúdo só é liberado pelo listener de autenticação administrativa.
+
   </script>
 </body>
 
