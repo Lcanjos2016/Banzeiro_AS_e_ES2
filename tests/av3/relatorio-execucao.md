@@ -6,8 +6,8 @@
 **Data:** 09/12/2026  
 **Repositório:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2  
 **Branch avaliada:** testes/av3-banzeiro  
-**Commit de código validado no CI:** 4a054e4fd9af98c6fecd99e9fa6b57ef86c87076  
-**Workflow:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/48399608168  
+**Commit de código validado no CI:** 1675c7e2d8a37a5fb55eda5be5f1fe4bc71ca16e  
+**Workflow:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/48401787682  
 **Pull request:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/pull/20 (rascunho; não integrado à main).
 
 ## 1. Introdução e objetivo
@@ -94,19 +94,19 @@ As regras Firestore alteradas na branch e o painel administrativo não foram imp
 
 ## 5. Resultado da suíte automatizada
 
-**Workflow 48399608168 — conclusão geral: sucesso.**
+**Workflow 48401787682 — conclusão geral: sucesso.**
 
 | Área | Suítes | Testes executados | Aprovados | Reprovados |
 |---|---:|---:|---:|---:|
-| Frontend | 12 | 17 | 17 | 0 |
+| Frontend | 12 | 18 | 18 | 0 |
 | Backend | 4 | 4 | 4 | 0 |
-| **Total** | **16** | **21** | **21** | **0** |
+| **Total** | **16** | **22** | **22** | **0** |
 
 **Build do frontend:** concluído com sucesso (Compiled successfully).
 
 A taxa de aprovação da suíte automatizada executada é:
 
-**(21 testes aprovados ÷ 21 testes executados) × 100 = 100%.**
+**(22 testes aprovados ÷ 22 testes executados) × 100 = 100%.**
 
 Essa taxa é da suíte de testes automatizados executada no CI. Ela não representa taxa de aprovação dos 19 CTs completos da AV2.
 
@@ -122,7 +122,7 @@ Essa taxa é da suíte de testes automatizados executada no CI. Ela não represe
 - frontend/src/tests/av3/CT-007.test.js
 - frontend/src/tests/av3/CT-015.test.js
 
-Esses oito arquivos contêm 11 testes automatizados: sete cenários com uma verificação principal cada e quatro variações de entrada em CT-015. Todos passaram com serviços simulados.
+Esses oito arquivos contêm 12 testes automatizados: CT-005 cobre o bloqueio pré-verificação e a permissão de login no estado verificado; CT-015 contém quatro variações de entrada; os outros seis CTs possuem um cenário cada. Todos passaram com serviços simulados. Os dados de e-mail e senha dos CT-003, CT-004 e CT-005 foram alinhados aos exemplos da AV2.
 
 **Regressão auxiliar do frontend (4 suítes / 6 testes):**
 - frontend/src/tests/regressao/Home.test.js
@@ -211,7 +211,7 @@ Os itens acima incluem achados de inspeção estática e riscos pendentes; não 
 | Critério AV3 | Avaliação da revisão |
 |---|---|
 | Implementação da suíte — 3,5 pontos | **Parcial.** Os 19 CTs têm arquivos individuais e rastreabilidade. Oito CTs possuem automação parcial; 11 ainda não têm automação individual completa. Vários cenários requerem integração/manual. |
-| Execução — 2,5 pontos | **Parcial.** CI executou 21 testes automatizados com logs e build aprovado. Não houve execução integral dos 19 CTs AV2 em ambiente integrado, evidências manuais, WCAG, precisão ou usabilidade. |
+| Execução — 2,5 pontos | **Parcial.** CI executou 22 testes automatizados com logs e build aprovado. Não houve execução integral dos 19 CTs AV2 em ambiente integrado, evidências manuais, WCAG, precisão ou usabilidade. |
 | Relatório — 3,0 pontos | **Documentado, com limitações explícitas.** Lista os 19 CTs, resultados, status, taxa automatizada, riscos, conclusão e referências. Casos completos ainda não têm resultados integrados porque não foram executados. |
 | Rastreabilidade — 0,5 ponto | **Atendida documentalmente na revisão.** IDs oficiais RF/RNF e CT-001 a CT-019 preservados; divergências da AV1 justificadas. Casos parciais são distinguidos de CTs completos. |
 | Formal/qualidade — 0,5 ponto | **Atendido na organização revisada**, sujeito à conferência final dos artefatos e à atualização do lockfile/ambiente. |
@@ -222,7 +222,7 @@ Esta tabela é uma autoavaliação qualitativa de atendimento aos critérios; n�
 
 A revisão melhorou a coerência entre os requisitos oficiais, os 19 casos AV2 e o código: corrigiu mapeamentos, separou casos e testes auxiliares, adicionou validações de cadastro, bloqueio de conta não verificada, proteção de painel, regras Firestore, validação de nível e timestamp de medição.
 
-A suíte automatizada executada no GitHub Actions passou com 21/21 testes e build do frontend concluído. Isso comprova que os testes automatizados presentes executaram com sucesso no CI, mas não comprova os 19 CTs AV2 em sua totalidade.
+A suíte automatizada executada no GitHub Actions passou com 22/22 testes e build do frontend concluído. Isso comprova que os testes automatizados presentes executaram com sucesso no CI, mas não comprova os 19 CTs AV2 em sua totalidade.
 
 **A AV3 deve ser considerada parcialmente concluída, não encerrada como validação integral do produto.** As pendências críticas para fechamento são: validar as regras de autorização no Firebase Emulator/homologação, executar CT-009/010/017 integrados, formalizar a fonte meteorológica, executar testes de indisponibilidade/reconexão, realizar a avaliação WCAG, obter os dados de precisão e executar as sessões de usabilidade.
 
