@@ -1,53 +1,90 @@
-// frontend/src/components/Register.js
 import React, { useState } from "react";
-import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
-import { auth } from "../firebase";
-import { useNavigate } from "react-router-dom";
-import "../auth.css";
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  updateProfile
+} from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { useNavigate } from "react-router-dom";
+import { auth, db } from "../firebase";
+import "../auth.css";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getRegistrationError(error) {
+  switch (error?.code) {
+    case "auth/email-already-in-use":
+      return "Este e-mail já está cadastrado.";
+    case "auth/invalid-email":
+      return "Informe um endereço de e-mail válido.";
+    case "auth/weak-password":
+      return "A senha não atende aos critérios mínimos.";
+    default:
+      return "Não foi possível criar a conta. Verifique os dados e tente novamente.";
+  }
+}
 
 export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [nome, setNome] = useState("");
-  const [cidade, setCidade] = useState(""); // inicial vazio para mostrar placeholder
-
+  const [cidade, setCidade] = useState("");
   const navigate = useNavigate();
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    if (!cidade) {
-      alert("Escolha sua cidade.");
+  const handleCreate = async (event) => {
+    event.preventDefault();
+
+    const normalizedName = nome.trim();
+    const normalizedEmail = email.trim();
+
+    if (!normalizedName) {
+      window.alert("Informe seu nome completo.");
+      return;
+    }
+    if (!EMAIL_PATTERN.test(normalizedEmail)) {
+      window.alert("Informe um endereço de e-mail válido.");
       return;
     }
     if (password.length < 6) {
-      alert("Senha deve ter no mínimo 6 caracteres.");
+      window.alert("Senha deve ter no mínimo 6 caracteres.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      window.alert("As senhas não coincidem.");
+      return;
+    }
+    if (!cidade) {
+      window.alert("Escolha sua cidade.");
       return;
     }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        normalizedEmail,
+        password
+      );
 
-      if (nome) await updateProfile(userCredential.user, { displayName: nome });
+      if (normalizedName) {
+        await updateProfile(userCredential.user, { displayName: normalizedName });
+      }
       await sendEmailVerification(userCredential.user);
 
       await setDoc(doc(db, "users", userCredential.user.uid), {
         uid: userCredential.user.uid,
         email: userCredential.user.email,
-        nome: nome || "",
+        nome: normalizedName,
         foto: "",
         criadoEm: new Date(),
-        location: {
-          city: cidade,
-        },
+        location: { city: cidade }
       });
 
-      alert("Conta criada! Verifique seu e-mail para ativar o acesso.");
+      window.alert("Conta criada! Verifique seu e-mail para ativar o acesso.");
       navigate("/");
-    } catch (err) {
-      alert("Erro: " + err.message);
+    } catch (error) {
+      window.alert(getRegistrationError(error));
     }
   };
 
@@ -62,7 +99,9 @@ export default function Register() {
             className="auth-input"
             placeholder="Nome completo"
             value={nome}
-            onChange={(e) => setNome(e.target.value)}
+            onChange={(event) => setNome(event.target.value)}
+            autoComplete="name"
+            required
           />
 
           <input
@@ -70,7 +109,8 @@ export default function Register() {
             className="auth-input"
             placeholder="Inserir Email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
             required
           />
 
@@ -80,7 +120,9 @@ export default function Register() {
               className="password-input"
               placeholder="Criar Senha"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+              minLength={6}
               required
             />
             <button
@@ -103,11 +145,20 @@ export default function Register() {
             </button>
           </div>
 
-          {/* Select com placeholder interno */}
+          <input
+            type="password"
+            className="auth-input"
+            placeholder="Confirmar Senha"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+
           <select
             className="auth-input"
             value={cidade}
-            onChange={(e) => setCidade(e.target.value)}
+            onChange={(event) => setCidade(event.target.value)}
             required
           >
             <option value="" disabled>Selecione sua cidade</option>
@@ -117,7 +168,6 @@ export default function Register() {
           <button className="auth-btn" type="submit" style={{ marginTop: 14 }}>
             Confirmar Conta
           </button>
-
         </form>
 
         <p className="auth-link" onClick={() => navigate("/")}>
