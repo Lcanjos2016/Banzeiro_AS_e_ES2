@@ -1,29 +1,28 @@
-# Plano de execução da AV3 — BANZEIRO
+# Plano de execução — AV3 BANZEIRO
 
 ## 1. Objetivo
-Executar a suíte definida na AV2, preservar os 19 identificadores CT-001 a CT-019 e produzir evidências reproduzíveis, conforme o Plano de Teste da AV1 e os critérios da AV3.
+Executar a suíte definida na AV2, preservar os 19 IDs CT-001 a CT-019 e produzir evidências reproduzíveis, conforme o Plano AV1 e os Critérios AV3.
 
 ## 2. Escopo
-A aplicação web BANZEIRO e os cenários da AV2. Aplicativo mobile e exclusão administrativa de usuários permanecem fora do escopo conforme Plano AV1. Casos que dependem de fonte oficial, pesquisa de cidade, cache, sincronização, participantes ou autorização devem ser classificados com seu impedimento até haver condições adequadas.
+Aplicação web BANZEIRO, autenticação, previsão meteorológica, painel hidrológico, integração externa e características não funcionais. Mobile e exclusão administrativa de usuários permanecem fora do escopo AV1.
 
-## 3. Ambiente observado no CI
-| Item | Valor confirmado pelo GitHub Actions |
+## 3. Ambiente efetivamente observado no CI
+| Item | Valor |
 |---|---|
 | Executor | GitHub Actions |
 | Sistema operacional | Ubuntu 26.04.1 LTS |
 | Node.js | 20.20.2 |
 | npm | 10.8.2 |
 | Frontend | React 18 / React Scripts 5 |
-| Testes frontend | Jest e React Testing Library |
+| Automação frontend | Jest / React Testing Library |
 | Backend | Node.js / Express |
-| Testes backend | Jest e Supertest |
-| Persistência do código | Cloud Firestore |
-| Serviço meteorológico observado no código | OpenWeather |
-| Repositório | GitHub, branch `testes/av3-banzeiro` |
+| Automação backend | Jest / Supertest |
+| Persistência | Cloud Firestore |
+| API meteorológica no código | OpenWeather |
 
-O Plano AV1 descreve workstation Windows 11, Chrome/Firefox e Node 26.13.1 como ambiente planejado. Esses itens não são equivalentes ao executor CI. A instalação do frontend usa `npm install` porque `npm ci` falha com o lockfile atual: o npm identifica ausência da entrada `yaml@2.9.1` requerida pelo grafo resolvido. Essa divergência permanece como pendência de manutenção. O relatório declara o ambiente CI e não afirma execução manual local sem evidência.
+O Plano AV1 descreve Windows 11, Chrome/Firefox e Node 26.13.1 como ambiente planejado; não confundir com o executor CI. O frontend usa npm install porque npm ci falha devido à entrada yaml@2.9.1 ausente do lockfile. Corrigir o lockfile para voltar à instalação determinística.
 
-## 4. Comandos reproduzíveis
+## 4. Comandos
 Frontend:
 ```bash
 cd frontend
@@ -39,25 +38,24 @@ npm ci
 npm test
 ```
 
-## 5. Preparação e segurança
-1. Utilizar ambiente de homologação separado da produção.
-2. Identificar commit/build e versão funcional do produto.
-3. Usar contas e dados fictícios.
-4. Para testes integrados, preparar projeto Firebase de teste e permissões controladas.
-5. As regras Firestore da branch restringem leitura e escrita de níveis. Antes de CT-009/010/017, validar no Firebase Emulator ou projeto de homologação; não executar em produção.
-6. Não publicar chaves, tokens ou credenciais em logs e documentos.
-7. Definir fonte oficial/endpoint da integração meteorológica antes do CT-008.
-8. Definir fontes, tolerâncias e pares de dados antes do CT-013.
-9. Preparar cinco participantes e questionário antes do CT-014.
-10. Preparar rede controlável e mecanismo de simulação de API antes de CT-011/016.
-11. Validar no Firebase Emulator as regras de autorização e os valores permitidos antes de executar CT-010/017.
-11. Confirmar que a conta administradora utilizada pelas regras e pelo painel é a conta de teste autorizada, verificada por e-mail.
+## 5. Preparação
+1. Usar ambiente de homologação separado da produção.
+2. Identificar commit/build, versão do sistema e URL.
+3. Utilizar contas e dados fictícios.
+4. Preparar contas comuns e administrativas verificadas.
+5. Validar regras Firestore no Emulator antes de CT-009/010/017.
+6. Definir provedor, endpoint e contrato da API antes de CT-008.
+7. Preparar dados pareados independentes e tolerâncias antes de CT-013.
+8. Preparar cinco participantes e questionário antes de CT-014.
+9. Preparar links de teste separados antes de CT-005/018.
+10. Preparar rede controlável e simulação de falhas antes de CT-011/016.
+11. Registrar navegador, dispositivo e condições de rede para cada execução manual.
 
-## 6. Regras de evidência
-Para cada CT registrar ID, requisito, data/hora, executor, commit/build, ambiente, conta/perfil, massa de dados, entradas, passos realizados, resultado observado, status e evidências. Reprovado exige esperado versus observado, reprodução e defeito associado. Bloqueado/não executado exige justificativa específica.
+## 6. Registro mínimo de cada CT
+ID, requisito, executor, data/hora, commit/build, ambiente, conta/perfil, massa de dados, entradas, passos realizados, resultado observado, status, evidências e observações. Reprovado exige esperado versus observado, passos de reprodução e defeito associado. Bloqueado/não executado exige justificativa.
 
-## 7. Critérios
-Aprovar cada caso somente se todos os resultados esperados AV2 forem observados. A meta de taxa de aprovação do Plano AV1 é ≥95% dos casos efetivamente executados, calculada como aprovados ÷ executados (aprovados + reprovados) ×100; bloqueados e não executados ficam fora do denominador e permanecem no total planejado. A conclusão global também depende de cobertura dos requisitos e ausência de defeitos críticos em aberto, conforme AV1.
+## 7. Critérios de aceitação e saída
+Cada caso é aprovado somente quando todos os seus resultados esperados AV2 forem comprovados. A meta AV1 de aprovação ≥95% aplica-se aos testes efetivamente executados, mas não substitui a exigência de registrar todos os casos planejados, justificar bloqueios e testar riscos altos. O encerramento global também depende de não haver defeito crítico aberto e de evidências suficientes.
 
-## 8. Limitações documentadas
-Mocks não comprovam integração real. CT-008, CT-010, CT-011, CT-013, CT-014, CT-016, CT-017, CT-018 e CT-019 dependem de preparação manual/integrada, fonte/dados, segurança ou participantes, conforme matriz.
+## 8. Limitações
+Merges/mocks não comprovam integração real. CT-008, CT-010, CT-011, CT-013, CT-014, CT-016, CT-017, CT-018 e CT-019 dependem de preparação manual, fonte/dados, segurança, rede ou participantes. CT-009 requer persistência integrada.

@@ -1,146 +1,236 @@
-# Relatório de execução - AV3 BANZEIRO
+# Relatório de revisão e execução — AV3 BANZEIRO
 
-**Projeto:** BANZEIRO – Sistema de Monitoramento Climático  
-**Atividade:** AV3 – Teste e Verificação  
-**Data da execução automatizada:** 07/12/2026  
-**Repositório:** `Lcanjos2016/Banzeiro_AS_e_ES2`  
-**Branch:** `testes/av3-banzeiro`  
-**Commit testado:** `ea4efd21a6acac6f63dd9ef24c00de0798e9630b`  
-**Workflow CI:** [Execução 47891349687](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/47891349687)  
-**Pull request:** [PR #20 – AV3](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/pull/20)
+**Projeto:** BANZEIRO — Sistema de Monitoramento Climático  
+**Disciplina:** Teste, Verificação e Validação de Software — UFAM/ICET  
+**Professor:** Carlos Alberto da Costa Barata  
+**Data:** 09/12/2026  
+**Repositório:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2  
+**Branch avaliada:** testes/av3-banzeiro  
+**Commit de código validado no CI:** 4a054e4fd9af98c6fecd99e9fa6b57ef86c87076  
+**Workflow:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/actions/runs/48399608168  
+**Pull request:** https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2/pull/20 (rascunho; não integrado à main).
 
-## 1. Objetivo
+## 1. Introdução e objetivo
 
-Registrar a execução da suíte automatizada disponível no repositório e distinguir os resultados automatizados dos 19 casos de teste completos definidos na AV2. O relatório não considera um teste unitário com mock como comprovação de integração real ou como execução integral de um caso manual.
+Este relatório consolida a revisão cruzada dos documentos de Requisitos do BANZEIRO, Plano de Teste da AV1, Casos de Teste da AV2 e Critérios de Correção da AV3, além da inspeção do repositório e da execução automatizada disponível.
 
-## 2. Ambiente utilizado
+O objetivo é demonstrar o que foi implementado e executado, verificar a rastreabilidade entre requisitos e casos, registrar divergências entre documentação e código e distinguir evidências automatizadas de cenários integrados/manuais ainda pendentes.
 
-| Item | Ambiente observado no CI |
+Um CT da AV2 não é considerado aprovado apenas porque um teste unitário com mocks passou. A aprovação integral exige todas as pré-condições, entradas, passos e resultados esperados do caso original, acompanhados de evidências.
+
+## 2. Documentos e fontes de referência
+
+| Fonte | Uso nesta revisão |
+|---|---|
+| Documento de Requisitos — BANZEIRO (2 páginas) | Identificadores e descrições oficiais RF01–RF09 e RNF01–RNF03. |
+| Plano de Teste de Software — AV1, versão 2.0 (42 páginas) | Estratégia, escopo, ambiente planejado, critérios de entrada/saída, riscos, indicadores e encerramento. |
+| Casos de Teste da AV2 (67 páginas) | Base dos 19 casos CT-001 a CT-019, procedimentos, critérios quantitativos, matriz e modelo de execução/defeitos. |
+| Critérios de Correção — AV3 (3 páginas) | Critérios de fidelidade, execução com evidências, relatório, rastreabilidade e qualidade formal. |
+| Repositório BANZEIRO | Implementação, testes automatizados, configurações e workflow de integração contínua. |
+
+**Precedência adotada:** o Documento de Requisitos define os IDs oficiais RF/RNF; a AV2 define os 19 CTs e seus procedimentos; a AV1 orienta a estratégia e os critérios de gestão; os Critérios AV3 definem a avaliação da entrega. Divergências da matriz antiga da AV1 são registradas como achados históricos e não substituem os identificadores oficiais.
+
+## 3. Requisitos oficiais e rastreabilidade
+
+| ID | Descrição oficial |
+|---|---|
+| RF01 | Permitir cadastro de usuários. |
+| RF02 | Autenticar usuários via e-mail. |
+| RF03 | Permitir consulta às previsões meteorológicas em tempo real. |
+| RF04 | Exibir informações com ícones e cores acessíveis. |
+| RF05 | Atualização automática dos dados quando houver conexão. |
+| RF06 | Integração com órgãos meteorológicos oficiais. |
+| RF07 | Navegação intuitiva para todos os perfis. |
+| RF08 | Permitir ao administrador atualizar o nível dos rios. |
+| RF09 | Permitir consultar a previsão do tempo para cada hora do dia. |
+| RNF01 | Verificação de conta. |
+| RNF02 | Precisão superior a 98% para dados meteorológicos/hidrológicos. |
+| RNF03 | Interface acessível, com linguagem simples e ícones. |
+
+A AV1 contém uma matriz anterior que criou RF10 para verificação de conta e trocou a identificação de RNF01/RNF02 em uma tabela agregada. A AV3 não perpetua esse erro: usa RNF01 para verificação, RNF02 para precisão e RNF03 para interface, conforme o Documento de Requisitos.
+
+A matriz integral está em tests/av3/matriz-rastreabilidade.md; os 19 casos possuem arquivos individuais em tests/av3/casos/CT-001.md a CT-019.md.
+
+## 4. Ambiente e procedimento de execução
+
+### 4.1 Ambiente efetivamente observado no CI
+
+| Item | Configuração observada |
 |---|---|
 | Executor | GitHub Actions |
 | Sistema operacional | Ubuntu 26.04.1 LTS |
 | Node.js | 20.20.2 |
 | npm | 10.8.2 |
 | Frontend | React 18 / React Scripts 5 |
-| Testes frontend | Jest e React Testing Library |
+| Automação frontend | Jest e React Testing Library |
 | Backend | Node.js / Express |
-| Testes backend | Jest e Supertest |
-| Persistência | Firebase / Cloud Firestore (mock nos testes automatizados) |
-| Serviço meteorológico | OpenWeather (respostas simuladas nos testes automatizados) |
+| Automação backend | Jest e Supertest |
+| Persistência do código | Firebase Cloud Firestore |
+| Serviço meteorológico presente no código | OpenWeather |
+| Repositório/branch | GitHub — testes/av3-banzeiro |
 
-Os testes executados pelo CI utilizam mocks em chamadas aos serviços Firebase e meteorológico. Nenhuma credencial real ou dado de produção foi utilizado como parte desta execução automatizada.
+O Plano AV1 descreve como ambiente planejado Windows 11, Chrome/Firefox e Node 26.13.1. Isso não é o mesmo ambiente do CI. Não há evidência apresentada nesta execução de teste manual local em Chrome ou Firefox; portanto, esses navegadores não são declarados como testados.
 
-## 3. Comandos executados
-
-O workflow existente no repositório executou:
+### 4.2 Comandos efetivamente executados
 
 **Frontend**
-```bash
-cd frontend
-npm install
-npm test -- --watchAll=false --passWithNoTests
-npm run build
-```
+    cd frontend
+    npm install
+    npm test -- --watchAll=false
+    npm run build
 
 **Backend**
-```bash
-cd backend
-npm ci
-npm test -- --passWithNoTests
-```
+    cd backend
+    npm ci
+    npm test
 
-## 4. Resultado da suíte automatizada
+O frontend usa npm install porque npm ci falhou na configuração atual do lockfile: o npm reportou que a entrada yaml@2.9.1 estava ausente do package-lock.json. A execução passou com npm install, mas a sincronização do lockfile permanece como pendência de manutenção. O backend executou npm ci.
 
-<badge>Execução CI concluída com sucesso</badge>
+### 4.3 Limites do ambiente
 
-| Área | Suítes | Testes | Aprovados | Reprovados |
+Os testes automatizados de frontend e serviços utilizam mocks para Firebase e respostas meteorológicas. Portanto, comprovam somente as asserções sobre comportamentos simulados. Não comprovam integração real com Firebase, OpenWeather/Open-Meteo, e-mail, dados de produção, navegador ou Vercel.
+
+As regras Firestore alteradas na branch e o painel administrativo não foram implantados nem validados no Firebase Emulator/homologação. Nenhum teste de escrita foi realizado em produção.
+
+## 5. Resultado da suíte automatizada
+
+**Workflow 48399608168 — conclusão geral: sucesso.**
+
+| Área | Suítes | Testes executados | Aprovados | Reprovados |
 |---|---:|---:|---:|---:|
-| Frontend | 5 | 14 | 14 | 0 |
-| Backend | 1 | 4 | 4 | 0 |
-| **Total** | **6** | **18** | **18** | **0** |
+| Frontend | 12 | 17 | 17 | 0 |
+| Backend | 4 | 4 | 4 | 0 |
+| **Total** | **16** | **21** | **21** | **0** |
 
-**Build do frontend:** concluído com sucesso.
+**Build do frontend:** concluído com sucesso (Compiled successfully).
 
-### 4.1 Arquivos de teste executados
+A taxa de aprovação da suíte automatizada executada é:
 
-| Arquivo | Resultado observado |
-|---|---|
-| `frontend/src/tests/regressao/Home.test.js` | 2 testes aprovados |
-| `frontend/src/tests/av3/CT-001.test.js`, `CT-002.test.js` e `CT-015.test.js` | 4 testes aprovados |
-| `frontend/src/tests/av3/CT-003.test.js` e `CT-004.test.js`; visibilidade da senha em `frontend/src/tests/regressao/LoginVisibility.test.js` | 3 testes aprovados |
-| `frontend/src/tests/regressao/RiverService.test.js` | 2 testes aprovados |
-| `frontend/src/tests/av3/CT-006.test.js` e `CT-007.test.js`; teste complementar em `frontend/src/tests/regressao/WeatherServiceRain.test.js` | 3 testes aprovados |
-| arquivos individuais em `backend/tests/` | 4 testes aprovados |
+**(21 testes aprovados ÷ 21 testes executados) × 100 = 100%.**
 
-Os logs do workflow são a evidência da execução. O link da execução acima permite consultar as saídas do GitHub Actions para os jobs `frontend` e `backend`.
+Essa taxa é da suíte de testes automatizados executada no CI. Ela não representa taxa de aprovação dos 19 CTs completos da AV2.
 
-## 5. Situação dos 19 casos definidos na AV2
+### 5.1 Arquivos executados
 
-**Regra de classificação:** o status abaixo considera a execução integral do CT, com seus pré-requisitos, entradas, passos e todos os resultados esperados. Um teste automatizado parcial aprovado não aprova automaticamente o caso completo.
+**Casos AV2 com automação parcial (8 IDs):**
+- frontend/src/tests/av3/CT-001.test.js
+- frontend/src/tests/av3/CT-002.test.js
+- frontend/src/tests/av3/CT-003.test.js
+- frontend/src/tests/av3/CT-004.test.js
+- frontend/src/tests/av3/CT-005.test.js
+- frontend/src/tests/av3/CT-006.test.js
+- frontend/src/tests/av3/CT-007.test.js
+- frontend/src/tests/av3/CT-015.test.js
 
-| ID | Status do CT completo | Evidência automatizada parcial / justificativa |
-|---|---|---|
-| CT-001 | Não executado integralmente | Teste de cadastro, criação de perfil e solicitação do e-mail de verificação passou com Firebase simulado; não comprova persistência real. |
-| CT-002 | Não executado integralmente | Teste de rejeição de e-mail duplicado passou com erro de autenticação simulado; não valida mensagem exatamente como especificada nem banco real. |
-| CT-003 | Não executado integralmente | Teste de login com usuário simulado e `emailVerified: true` passou; não comprova sessão real e acesso às funcionalidades em ambiente integrado. |
-| CT-004 | Não executado integralmente | Teste de credenciais rejeitadas passou com erro simulado; não foi validada a mensagem exata nem a ausência de sessão real. |
-| CT-005 | Não executado integralmente | O teste de cadastro verifica a chamada de envio do link; não testa bloqueio do login antes da verificação, clique no link e login posterior. |
-| CT-006 | Não executado integralmente | Teste de normalização de dados meteorológicos simulados passou; não houve seleção de Manaus-AM nem medição do limite de 5 segundos. |
-| CT-007 | Não executado integralmente | Teste de mapeamento de previsão simulada passou com um item; não comprova 24 intervalos de 00h a 23h ou destaque da hora atual. |
-| CT-008 | Não executado | Não foi testada comunicação real com API de órgão meteorológico oficial, nem comparação com a fonte identificada. |
-| CT-009 | Não executado | Os testes existentes de níveis do rio cobrem leitura/normalização do histórico; não executam a gravação administrativa e a consulta posterior por usuário comum. |
-| CT-010 | Bloqueado | Não foi realizada tentativa real de acesso/gravação. A regra versionada do Firestore permite leitura e escrita globais; é necessário ambiente isolado e regra de autorização segura antes de validar. |
-| CT-011 | Não executado | Não foi realizado o ciclo físico de desconexão e reconexão com observação da sincronização automática. |
-| CT-012 | Não executado | Não foi feita medição de contraste WCAG 4,5:1 nem inspeção da compreensão sem dependência de cor. |
-| CT-013 | Bloqueado | Não havia amostra pareada de pelo menos 50 registros oficiais com mesma localidade/período e tolerâncias definidas para calcular a precisão. |
-| CT-014 | Bloqueado | Não foi conduzida sessão com cinco participantes sem treinamento, com cronometragem e questionário. |
-| CT-015 | Não executado integralmente | Dois testes automatizados verificam cidade ausente e senha curta; não cobrem todos os dados da AV2 (nome vazio, e-mail sem @ e confirmação divergente). O formulário atual não contém campo de confirmação de senha. |
-| CT-016 | Não executado | Não foi executado cenário integrado de HTTP 500/timeout, exibição de cache, mensagem específica e recuperação automática. |
-| CT-017 | Bloqueado | A inspeção do código indica ausência de validação explícita para nível negativo. Não foi tentada gravação real, pois as regras atuais versionadas não demonstram isolamento seguro. |
-| CT-018 | Bloqueado | Não foram criadas contas e links de verificação de teste separados para cenário expirado e já utilizado. |
-| CT-019 | Não executado | Não foi realizada pesquisa por localidade inexistente; o fluxo de dashboard analisado utiliza coordenadas fixas e não mostra campo de pesquisa. |
+Esses oito arquivos contêm 11 testes automatizados: sete cenários com uma verificação principal cada e quatro variações de entrada em CT-015. Todos passaram com serviços simulados.
 
-### 5.1 Síntese por status dos CTs completos
+**Regressão auxiliar do frontend (4 suítes / 6 testes):**
+- frontend/src/tests/regressao/Home.test.js
+- frontend/src/tests/regressao/LoginVisibility.test.js
+- frontend/src/tests/regressao/RiverService.test.js
+- frontend/src/tests/regressao/WeatherServiceRain.test.js
 
-| Status | Quantidade |
+**Testes auxiliares do backend (4 suítes / 4 testes):**
+- backend/tests/health-route.test.js
+- backend/tests/alerts-list.test.js
+- backend/tests/alerts-create.test.js
+- backend/tests/alerts-firestore-unavailable.test.js
+
+Os testes auxiliares são identificados separadamente e não são contados como casos novos da AV2.
+
+## 6. Situação dos 19 casos completos da AV2
+
+O status abaixo é do CT original completo. “Parcial” significa que há automação para parte do comportamento, mas faltam passos/condições/resultados do caso AV2. Não equivale a “Aprovado”.
+
+| CT | Requisito | Evidência atual | Status do CT completo |
+|---|---|---|---|
+| CT-001 | RF01 | Cadastro/perfil/e-mail de verificação testados com Firebase simulado; falta persistência real. | Parcial |
+| CT-002 | RF01 | Erro de e-mail duplicado simulado; falta testar conta já existente e ausência de novo registro em Firestore real. | Parcial |
+| CT-003 | RF02 | Login com usuário verificado simulado; falta sessão e acesso integrado. | Parcial |
+| CT-004 | RF02 | Rejeição de credenciais simulada; falta validar comportamento integrado da sessão. | Parcial |
+| CT-005 | RNF01/RF02 | Bloqueio de conta não verificada testado com mock; link válido e login pós-verificação pendentes. | Parcial |
+| CT-006 | RF03 | Normalização da resposta testada; seleção de Manaus, fonte, hora de atualização e limite de 5 s não comprovados. | Parcial |
+| CT-007 | RF09 | Um registro de previsão simulado mapeado; não comprova 24 horários de 00h a 23h. | Parcial |
+| CT-008 | RF06 | Não houve teste real com API de órgão meteorológico oficial identificada. | Não executado |
+| CT-009 | RF08 | Código do painel agora registra timestamp, mas não houve gravação/consulta integrada em homologação. | Não executado |
+| CT-010 | RF08 | Painel e regras foram restringidos na branch; falta validação no Emulator/homologação com usuário comum e administrador. | Bloqueado |
+| CT-011 | RF05 | Não houve ciclo de queda/retorno da conexão nem comprovação de sincronização automática. | Não executado |
+| CT-012 | RF04/RNF03 | Não houve medição WCAG 4,5:1 nem inspeção de dependência de cor. | Não executado |
+| CT-013 | RNF02 | Falta amostra de pelo menos 50 pares independentes, tolerâncias e cálculo. | Bloqueado |
+| CT-014 | RF07/RNF03 | Falta sessão com cinco participantes sem treinamento, tempo e questionário. | Bloqueado |
+| CT-015 | RF01 | Quatro entradas inválidas verificadas no componente; falta confirmar ausência de registro em Firebase real. | Parcial |
+| CT-016 | RF06/RF03 | Não houve HTTP 500/timeout com cache, mensagem prevista e recuperação automática. | Não executado |
+| CT-017 | RF08/RNF02 | Formulário e regras da branch rejeitam nível negativo; falta validar regras e preservação do registro no Emulator/homologação. | Bloqueado |
+| CT-018 | RNF01/RF02 | Não foram executados cenários separados de link expirado e já utilizado. | Bloqueado |
+| CT-019 | RF03/RNF03 | Dashboard usa coordenadas fixas e não apresenta busca de localidade. | Não executado |
+
+### 6.1 Síntese dos CTs AV2
+
+| Status do caso AV2 completo | Quantidade |
 |---|---:|
-| Aprovado | 0 |
-| Reprovado | 0 |
+| Aprovado integralmente | 0 |
+| Reprovado integralmente | 0 |
+| Parcial — automação relacionada, mas CT incompleto | 8 |
+| Não executado | 6 |
 | Bloqueado | 5 |
-| Não executado integralmente | 14 |
 | **Total** | **19** |
 
-A contagem acima é dos casos completos da AV2. Separadamente, a suíte automatizada executou 18 testes unitários/de componentes com resultado aprovado. Não se deve interpretar os 18 testes automatizados como 18 CTs da AV2 aprovados.
+Como nenhum dos 19 CTs foi executado integralmente com todas as suas condições e resultados esperados, não há taxa de aprovação global dos CTs AV2 a declarar. A taxa de 100% apresentada na seção 5 é exclusivamente da automação executada no CI.
 
-## 6. Análise de defeitos e riscos identificados
+## 7. Correções e achados técnicos
 
-Não foi registrado defeito como confirmado por execução manual, pois os CTs completos ainda não foram executados com ambiente integrado e evidência observável. A inspeção estática identificou, entretanto, pontos que exigem correção ou reprodução:
+### 7.1 Correções realizadas na branch
 
-| Referência | Achado | Impacto potencial | Próxima ação |
+| Referência | Alteração | Evidência/limite |
+|---|---|---|
+| CT-005 | Login verifica emailVerified, encerra a sessão se falso e apresenta mensagem de bloqueio. | Teste unitário passa com Auth simulado; link e-mail real continuam pendentes. |
+| CT-015 | Cadastro exige nome, formato de e-mail, senha mínima de seis caracteres e confirmação igual. | Quatro cenários negativos automatizados passaram; falta confirmar ausência de registro real. |
+| CT-009 | Painel grava registradoEm e atualizadoEm com timestamp do servidor e exibe o horário. | Sem execução integrada em Firestore. |
+| CT-010 | Painel exige autenticação do administrador com e-mail verificado; regras deixam de liberar leitura/escrita globais. | Regras não implantadas nem validadas no Emulator/homologação; caso permanece bloqueado. |
+| CT-017 | Formulário e regra de dados rejeitam nível não numérico/negativo. | Sem teste no Emulator; caso permanece bloqueado. |
+| CI | npm install no frontend, sem --passWithNoTests; backend usa npm ci e npm test. | Corrige instalação prática para o CI, mas não elimina divergência do lockfile frontend. |
+
+### 7.2 Defeitos e riscos pendentes
+
+| ID/área | Gravidade | Impacto/requisito | Situação e ação necessária |
 |---|---|---|---|
-| CT-010 / segurança | `firestore.rules` versionado libera leitura e escrita para qualquer requisição. O painel público analisado não contém autenticação visível. | Crítico: risco de acesso e alteração não autorizados, caso essas regras estejam implantadas. | Verificar regras ativas no Firebase; restringir por identidade/perfil; testar no projeto de homologação. |
-| CT-005 | O fluxo de login não consulta `emailVerified` antes de redirecionar. | Alto: conta não verificada pode não ser bloqueada conforme o caso. | Implementar/validar a regra de bloqueio e testar os dois estados da conta. |
-| CT-007 | Previsão do serviço retorna até oito itens do endpoint de previsão, em vez de demonstrar 24 períodos horários. | Alto: requisito RF09 não demonstrado. | Definir fonte/contrato de dados horários e validar 00h–23h. |
-| CT-008 | Código meteorológico consultado usa OpenWeather; não há comprovação de API de órgão oficial. | Alto: integração descrita no RF06 não comprovada. | Definir fonte oficial e registrar endpoint, parâmetros, status e origem. |
-| CT-011 / CT-016 | Não foi localizado mecanismo explícito de cache/sincronização automática após reconexão. | Alto: continuidade de informação durante falhas não demonstrada. | Definir comportamento offline e testar perda/retorno de conexão. |
-| CT-017 | Validação do painel não rejeita explicitamente valor negativo. | Alto: dado hidrológico inválido pode ser persistido. | Adicionar limite de domínio e testar em banco isolado. |
-| Dependências | O `npm install` do frontend reportou 110 avisos na árvore de dependências (6 baixos, 58 moderados, 41 altos e 5 críticos). O `npm ci` do backend reportou 50 (1 baixo, 23 moderados, 21 altos e 5 críticos). | Risco de segurança e manutenção; são resultados de auditoria de dependências diretas/transitivas e não provam, por si só, explorabilidade no sistema. | Executar `npm audit`, avaliar cada dependência afetada e planejar atualizações compatíveis. |
+| CT-010 — autorização do painel/Firestore | Crítica até validar configuração publicada | Usuário comum poderia alterar nível de rio, afetando integridade dos dados — RF08. | A branch contém correção de código e regras, mas não foi implantada nem testada. Verificar regras ativas e executar teste de acesso direto no Emulator/homologação. |
+| CT-006/007/008 — serviço meteorológico | Alta | Fonte e dados do sistema podem não corresponder ao escopo documentado — RF03, RF06 e RF09. | AV1 cita Open-Meteo; o serviço no código utiliza OpenWeather e coordenadas fixas. Decidir formalmente a fonte, selecionar localidade e implementar 24 intervalos, se esse requisito permanecer. |
+| CT-011/016 — indisponibilidade e reconexão | Alta | Usuário pode ficar sem dados atualizados/cache — RF05/RF06. | Implementar e testar cache/fallback/retry com perda e retorno de conexão. |
+| CT-017 — nível negativo | Alta | Valor hidrológico inválido poderia ser persistido — RF08/RNF02. | Validação de formulário e regras foi incluída na branch; falta validar no Emulator e verificar que o último valor válido permanece. |
+| CT-013 — precisão | Alta | Não há comprovação da meta >98% — RNF02. | Obter amostra independente de 50 pares, aprovar tolerâncias e anexar memória de cálculo. |
+| CT-014 — usabilidade | Média | Não há evidência de navegação intuitiva — RF07/RNF03. | Executar com cinco participantes, registrar tempo e questionário. |
+| Chave meteorológica no cliente | Alta | A chave no código/bundle pode ser extraída e consumida por terceiros. | Restringir chave por domínio/quota, revisar exposição e avaliar proxy server-side. Não compartilhar a chave no relatório. |
+| Lockfile frontend | Média | npm ci falha por divergência: falta entrada yaml@2.9.1. | Sincronizar package-lock.json com package.json e retornar à instalação determinística. |
+| Dependências | Segurança/manutenção | Durante a instalação, npm reportou 110 avisos no frontend (6 baixos, 58 moderados, 41 altos, 5 críticos) e 50 no backend (1 baixo, 23 moderados, 21 altos, 5 críticos). | Executar análise das dependências afetadas e planejar atualização compatível; não aplicar correção forçada sem teste de regressão. |
 
-Os achados acima são resultados de inspeção de código, não defeitos confirmados por execução. O detalhe técnico está em `tests/av3/inspecao-tecnica.md`.
+Os itens acima incluem achados de inspeção estática e riscos pendentes; não são todos defeitos reproduzidos em execução manual. Não foi registrado defeito como “reprovado em CT integrado” sem evidência correspondente.
 
-## 7. Conclusão
+## 8. Avaliação em relação aos critérios do professor
 
-A execução no GitHub Actions confirmou que a suíte automatizada atualmente presente compila e executa com sucesso: 14 testes de frontend, quatro testes de backend e build do frontend concluído. A suíte oferece cobertura parcial dos fluxos de cadastro, autenticação e transformação de dados, mas ainda não implementa nem executa integralmente os 19 CTs da AV2.
+| Critério AV3 | Avaliação da revisão |
+|---|---|
+| Implementação da suíte — 3,5 pontos | **Parcial.** Os 19 CTs têm arquivos individuais e rastreabilidade. Oito CTs possuem automação parcial; 11 ainda não têm automação individual completa. Vários cenários requerem integração/manual. |
+| Execução — 2,5 pontos | **Parcial.** CI executou 21 testes automatizados com logs e build aprovado. Não houve execução integral dos 19 CTs AV2 em ambiente integrado, evidências manuais, WCAG, precisão ou usabilidade. |
+| Relatório — 3,0 pontos | **Documentado, com limitações explícitas.** Lista os 19 CTs, resultados, status, taxa automatizada, riscos, conclusão e referências. Casos completos ainda não têm resultados integrados porque não foram executados. |
+| Rastreabilidade — 0,5 ponto | **Atendida documentalmente na revisão.** IDs oficiais RF/RNF e CT-001 a CT-019 preservados; divergências da AV1 justificadas. Casos parciais são distinguidos de CTs completos. |
+| Formal/qualidade — 0,5 ponto | **Atendido na organização revisada**, sujeito à conferência final dos artefatos e à atualização do lockfile/ambiente. |
 
-Os principais impedimentos para declarar os CTs completos como aprovados são a ausência de execução integrada com Firebase e API meteorológica, os cenários de segurança e sincronização, a falta de amostra oficial para precisão, a avaliação com participantes e a ausência de evidências de contraste. O trabalho da AV3 deve ser considerado parcialmente concluído até que esses cenários sejam executados e documentados.
+Esta tabela é uma autoavaliação qualitativa de atendimento aos critérios; não é uma atribuição de nota do professor.
 
-## 8. Referências
+## 9. Conclusão e decisão de encerramento
 
-- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Documentação de Testes – Sistema BANZEIRO: AV2 – Base de testes, casos, procedimentos e avaliação da testabilidade**. Documento revisado fornecido para a atividade.
-- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Critérios de Correção – AV3**. Documento fornecido para a atividade.
-- BANZEIRO. Repositório de código-fonte e execução automatizada. [GitHub – Banzeiro_AS_e_ES2](https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2).
+A revisão melhorou a coerência entre os requisitos oficiais, os 19 casos AV2 e o código: corrigiu mapeamentos, separou casos e testes auxiliares, adicionou validações de cadastro, bloqueio de conta não verificada, proteção de painel, regras Firestore, validação de nível e timestamp de medição.
 
+A suíte automatizada executada no GitHub Actions passou com 21/21 testes e build do frontend concluído. Isso comprova que os testes automatizados presentes executaram com sucesso no CI, mas não comprova os 19 CTs AV2 em sua totalidade.
 
-## 9. Organização individual dos casos de teste
+**A AV3 deve ser considerada parcialmente concluída, não encerrada como validação integral do produto.** As pendências críticas para fechamento são: validar as regras de autorização no Firebase Emulator/homologação, executar CT-009/010/017 integrados, formalizar a fonte meteorológica, executar testes de indisponibilidade/reconexão, realizar a avaliação WCAG, obter os dados de precisão e executar as sessões de usabilidade.
 
-Os 19 casos da AV2 estão separados em arquivos individuais em `tests/av3/casos/`, identificados de `CT-001.md` a `CT-019.md`. Os sete cenários que possuem automação parcial foram separados em arquivos Jest independentes em `frontend/src/tests/av3/`. Testes auxiliares de regressão e do backend também foram divididos por cenário. Casos sem automação permanecem documentados como pendentes ou bloqueados, sem criação de testes vazios.
+## 10. Referências
+
+- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Requisitos Funcionais e Não Funcionais — Sistema BANZEIRO**. Documento fornecido pela equipe, 2 p.
+- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Plano de Teste de Software — BANZEIRO, AV1, versão 2.0**. Nov. 2026, 42 p.
+- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Casos de Teste — BANZEIRO, AV2**. Nov. 2026, 67 p.
+- UNIVERSIDADE FEDERAL DO AMAZONAS. Instituto de Ciências Exatas e Tecnologias. **Critérios de Correção — AV3**. Professor Carlos Alberto da Costa Barata, 3 p.
+- BANZEIRO. **Repositório de código-fonte e suíte automatizada**. GitHub: https://github.com/Lcanjos2016/Banzeiro_AS_e_ES2. Branch testes/av3-banzeiro.
+- GRAHAM, Dorothy et al. **Foundations of software testing: ISTQB certification**. Cengage Learning, 2007.
