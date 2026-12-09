@@ -12,16 +12,16 @@ describe("CT-001 — cadastro válido",()=>{
  test("cria usuário, salva perfil e solicita verificação",async()=>{
   createUserWithEmailAndPassword.mockResolvedValue({user:{uid:"user-2",email:"joao.silva@email.com"}});
   render(<Register/>);
-  fireEvent.change(screen.getByPlaceholderText("Nome completo"),{target:{value:"Novo Usuario"}});
-  fireEvent.change(screen.getByPlaceholderText("Inserir Email"),{target:{value:"novo@banzeiro.com"}});
+  fireEvent.change(screen.getByPlaceholderText("Nome completo"),{target:{value:"João Silva"}});
+  fireEvent.change(screen.getByPlaceholderText("Inserir Email"),{target:{value:"joao.silva@email.com"}});
   fireEvent.change(screen.getByPlaceholderText("Criar Senha"),{target:{value:"Banzeiro@123"}});
   fireEvent.change(screen.getByPlaceholderText("Confirmar Senha"),{target:{value:"Banzeiro@123"}});
   fireEvent.change(screen.getByRole("combobox"),{target:{value:"Itacoatiara-AM"}});
   fireEvent.click(screen.getByRole("button",{name:"Confirmar Conta"}));
   await waitFor(()=>expect(createUserWithEmailAndPassword).toHaveBeenCalledWith({name:"auth"},"joao.silva@email.com","Banzeiro@123"));
-  expect(updateProfile).toHaveBeenCalledWith({uid:"user-2",email:"joao.silva@email.com"},{displayName:"Novo Usuario"});
+  expect(updateProfile).toHaveBeenCalledWith({uid:"user-2",email:"joao.silva@email.com"},{displayName:"João Silva"});
   expect(sendEmailVerification).toHaveBeenCalledWith({uid:"user-2",email:"joao.silva@email.com"});
-  expect(setDoc).toHaveBeenCalledWith({path:"users/user-2"},expect.objectContaining({uid:"user-2",email:"novo@banzeiro.com",nome:"Novo Usuario",location:{city:"Itacoatiara-AM"}}));
+  expect(setDoc).toHaveBeenCalledWith({path:"users/user-2"},expect.objectContaining({uid:"user-2",email:"joao.silva@email.com",nome:"João Silva",location:{city:"Itacoatiara-AM"}}));
   expect(window.alert).toHaveBeenCalledWith("Conta criada! Verifique seu e-mail para ativar o acesso.");
  });
 });
