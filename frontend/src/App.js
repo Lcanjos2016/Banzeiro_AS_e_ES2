@@ -1,6 +1,6 @@
 // frontend/src/App.js
 import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Container } from "react-bootstrap";
 
 import Home from "./components/Home";
@@ -22,7 +22,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} /> {/* nova rota */}
-          <Route path="/admin" element={<AdminRoute><nivelPainel/></AdminRoute>} />
+          <Route path="/admin" element={<AdminRoute><Navigate to="/nivelPainel.html" replace /></AdminRoute>} />
         </Routes>
       </Container>
     </BrowserRouter>
