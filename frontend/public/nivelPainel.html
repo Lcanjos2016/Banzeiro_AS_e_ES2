@@ -288,7 +288,18 @@
       </div>
     </header>
 
-    <main class="grid">
+    <section class="card" id="authArea" style="margin-bottom:20px;max-width:480px;">
+      <h2>Acesso administrativo</h2>
+      <label for="authEmail">E-mail</label>
+      <input type="email" id="authEmail" placeholder="E-mail do administrador" autocomplete="username" />
+      <label for="authPassword">Senha</label>
+      <input type="password" id="authPassword" placeholder="Senha" autocomplete="current-password" />
+      <button class="btn" id="btnEntrar" type="button">Entrar</button>
+      <button class="btn secondary" id="btnSair" type="button" style="display:none;">Sair</button>
+      <div id="authMsg" role="status" aria-live="polite" style="margin-top:12px;"></div>
+    </section>
+
+    <main class="grid" id="painelConteudo" style="display:none;">
       <!-- Formulário de registro -->
       <section class="card">
         <h2>Registrar Nível</h2>
@@ -312,7 +323,7 @@
         <input type="text" id="rioOutro" placeholder="Digite o nome do rio" style="display:none;" />
 
         <label for="nivel">Nível (m)</label>
-        <input type="number" step="0.01" id="nivel" placeholder="Ex: 27.52">
+        <input type="number" step="0.01" id="nivel" min="0" step="0.01" placeholder="Ex: 27.52">
 
         <label for="data">Data da medição</label>
         <input type="date" id="data">
@@ -342,9 +353,10 @@
           <table id="tabelaRegistros" aria-live="polite">
             <thead>
               <tr>
-                <th>Data</th>
+                <th>Data da medição</th>
                 <th>Rio</th>
                 <th style="text-align:right;">Nível (m)</th>
+                <th>Registrado em</th>
                 <th style="text-align:right;">Ações</th>
               </tr>
             </thead>
@@ -364,7 +376,7 @@
       <input type="text" id="editRio">
 
       <label>Nível</label>
-      <input type="number" step="0.01" id="editNivel">
+      <input type="number" step="0.01" min="0" id="editNivel">
 
       <label>Data</label>
       <input type="date" id="editData">
@@ -382,13 +394,20 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       addDoc,
       getDocs,
       deleteDoc,
       updateDoc,
-      doc
+      doc,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     // configuração do Firebase (mantive a sua)
@@ -403,6 +422,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const ADMIN_EMAIL = "lc.anjos2016@hotmail.com";
 
     // elementos
     const rioSelect = document.getElementById("rio");
@@ -413,6 +434,12 @@
     const tabelaBody = document.querySelector("#tabelaRegistros tbody");
     const toast = document.getElementById("toast");
     const filterSearch = document.getElementById("filterSearch");
+    const authMsg = document.getElementById("authMsg");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const btnEntrar = document.getElementById("btnEntrar");
+    const btnSair = document.getElementById("btnSair");
+    const painelConteudo = document.getElementById("painelConteudo");
 
     let cidadeAtual = "";
     let registrosCache = []; // cache local para filtro/edição
@@ -435,6 +462,19 @@
       const d = new Date(value);
       if (isNaN(d)) return value;
       return d.toLocaleDateString("pt-BR");
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "—";
+      const date = value.toDate ? value.toDate() : new Date(value);
+      if (Number.isNaN(date.getTime())) return "—";
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
     function formatNumber(v) {
@@ -460,8 +500,14 @@
       const nivel = parseFloat(document.getElementById("nivel").value);
       const data = document.getElementById("data").value;
 
-      if (!local || !selectRio || (selectRio === "Outros" && !outro) || isNaN(nivel) || !data) {
+      if (!local || !selectRio || (selectRio === "Outros" && !outro) || !Number.isFinite(nivel) || !data) {
         msgEl.textContent = "Preencha todos os campos corretamente.";
+        msgEl.style.color = "var(--danger)";
+        return;
+      }
+
+      if (nivel < 0) {
+        msgEl.textContent = "Informe um nível maior ou igual a zero.";
         msgEl.style.color = "var(--danger)";
         return;
       }
@@ -470,7 +516,13 @@
         msgEl.textContent = "";
         const rio = selectRio === "Outros" ? outro : selectRio;
         const ref = collection(db, "nivel_rio", local, "registros");
-        await addDoc(ref, { cidade: local, rio, nivel, data });
+        await addDoc(ref, {
+          cidade: local,
+          rio,
+          nivel,
+          data,
+          registradoEm: serverTimestamp()
+        });
         showToast("Registro salvo com sucesso.", true);
         clearForm();
         listarRegistros(); // atualizar a lista
@@ -515,7 +567,7 @@
       if (filtered.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.setAttribute("colspan", 4);
+        td.setAttribute("colspan", 5);
         td.style.textAlign = "center";
         td.style.padding = "18px";
         td.style.color = "rgba(255,255,255,0.6)";
@@ -540,6 +592,10 @@
         tdNivel.style.textAlign = "right";
         tdNivel.textContent = formatNumber(item.nivel);
         tr.appendChild(tdNivel);
+
+        const tdRegistradoEm = document.createElement("td");
+        tdRegistradoEm.textContent = formatDateTime(item.atualizadoEm || item.registradoEm);
+        tr.appendChild(tdRegistradoEm);
 
         const tdActions = document.createElement("td");
         tdActions.style.textAlign = "right";
@@ -607,14 +663,24 @@
       const nivel = parseFloat(document.getElementById("editNivel").value);
       const data = document.getElementById("editData").value;
 
-      if (!rio || isNaN(nivel) || !data) {
+      if (!rio || !Number.isFinite(nivel) || !data) {
         showToast("Preencha todos os campos da edição.", false);
+        return;
+      }
+
+      if (nivel < 0) {
+        showToast("Informe um nível maior ou igual a zero.", false);
         return;
       }
 
       try {
         const ref = doc(db, "nivel_rio", cidadeAtual, "registros", registroSelecionado);
-        await updateDoc(ref, { rio, nivel, data });
+        await updateDoc(ref, {
+          rio,
+          nivel,
+          data,
+          atualizadoEm: serverTimestamp()
+        });
         document.getElementById("editModal").style.display = "none";
         document.getElementById("editModal").setAttribute("aria-hidden", "true");
         showToast("Registro atualizado.", true);
@@ -629,8 +695,76 @@
     window.removerRegistro = removerRegistro;
     window.abrirEdicao = abrirEdicao;
 
-    // inicializa listagem vazia
-    listarRegistros();
+    btnEntrar.addEventListener("click", async () => {
+      authMsg.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      } catch (error) {
+        console.error("Erro de autenticação administrativa:", error);
+        authMsg.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
+        authMsg.style.color = "var(--danger)";
+      }
+    });
+
+    btnSair.addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    let deniedAttempt = false;
+
+    onAuthStateChanged(auth, async (user) => {
+      const isAdmin = Boolean(
+        user &&
+        user.email &&
+        user.email.toLowerCase() === ADMIN_EMAIL &&
+        user.emailVerified
+      );
+
+      if (user && !isAdmin) {
+        deniedAttempt = true;
+        await signOut(auth);
+        painelConteudo.style.display = "none";
+        btnEntrar.style.display = "block";
+        btnSair.style.display = "none";
+        authEmail.style.display = "block";
+        authPassword.style.display = "block";
+        authMsg.textContent = "Acesso não autorizado. Somente administrador com e-mail verificado pode acessar o painel.";
+        authMsg.style.color = "var(--danger)";
+        return;
+      }
+
+      if (!user && deniedAttempt) {
+        deniedAttempt = false;
+        painelConteudo.style.display = "none";
+        btnEntrar.style.display = "block";
+        btnSair.style.display = "none";
+        authEmail.style.display = "block";
+        authPassword.style.display = "block";
+        authMsg.textContent = "Acesso não autorizado. Somente administrador com e-mail verificado pode acessar o painel.";
+        authMsg.style.color = "var(--danger)";
+        tabelaBody.innerHTML = "";
+        return;
+      }
+
+      painelConteudo.style.display = isAdmin ? "grid" : "none";
+      btnEntrar.style.display = isAdmin ? "none" : "block";
+      btnSair.style.display = isAdmin ? "block" : "none";
+      authEmail.style.display = isAdmin ? "none" : "block";
+      authPassword.style.display = isAdmin ? "none" : "block";
+
+      if (isAdmin) {
+        authMsg.textContent = "Acesso administrativo autorizado.";
+        authMsg.style.color = "var(--success)";
+        await listarRegistros();
+      } else {
+        authMsg.textContent = "Entre com a conta administrativa verificada para continuar.";
+        authMsg.style.color = "var(--muted)";
+        tabelaBody.innerHTML = "";
+      }
+    });
+
+    // O conteúdo só é liberado pelo listener de autenticação administrativa.
+
   </script>
 </body>
 

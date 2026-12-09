@@ -1,6 +1,6 @@
 // frontend/src/components/Login.js
 import React, { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 import "../auth.css";
@@ -42,6 +42,13 @@ export default function Login() {
       setLoading(true);
       const res = await signInWithEmailAndPassword(auth, email, password);
       const user = res.user;
+
+      // CT-005: conta não verificada não deve manter uma sessão autenticada.
+      if (!user.emailVerified) {
+        await signOut(auth);
+        window.alert("Verifique sua conta para continuar.");
+        return;
+      }
 
       // garante que exista documento users/{uid} (cria se necessário)
       try {

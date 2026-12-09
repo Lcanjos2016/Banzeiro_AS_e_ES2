@@ -2,8 +2,51 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdministrator() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "lc.anjos2016@hotmail.com";
+    }
+
+    function validRiverMeasurement() {
+      return request.resource.data.nivel is number
+        && request.resource.data.nivel >= 0
+        && request.resource.data.rio is string
+        && request.resource.data.rio.size() > 0
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0;
+    }
+
+    // Cada usuário pode criar e manter somente o próprio perfil.
+    match /users/{userId} {
+      allow create, read, update: if isAuthenticated()
+        && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Usuários autenticados podem consultar níveis; somente o administrador
+    // verificado pode gravar. O servidor rejeita níveis não numéricos ou negativos.
+    match /nivel_rio/{cidade}/registros/{registroId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isVerifiedAdministrator() && validRiverMeasurement();
+      allow delete: if isVerifiedAdministrator();
+    }
+
+    // Alertas são consultados por usuários autenticados. Gravações feitas pelo
+    // backend com Firebase Admin SDK não são controladas por estas regras.
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // Negação explícita para qualquer outra coleção/documento.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }
