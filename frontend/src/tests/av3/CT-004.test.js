@@ -11,7 +11,7 @@ describe("CT-004 — senha inválida",()=>{
  test("exibe erro e não navega quando credenciais são rejeitadas",async()=>{
   signInWithEmailAndPassword.mockRejectedValue(new Error("Credenciais invalidas"));
   render(<Login/>);
-  fireEvent.change(screen.getByPlaceholderText("Seu e-mail"),{target:{value:"erro@banzeiro.com"}});
+  fireEvent.change(screen.getByPlaceholderText("Seu e-mail"),{target:{value:"joao.pereira@email.com"}});
   fireEvent.change(screen.getByPlaceholderText("Sua senha"),{target:{value:"SenhaErrada#1"}});
   fireEvent.click(screen.getByRole("button",{name:"Entrar"}));
   await waitFor(()=>expect(window.alert).toHaveBeenCalledWith("Erro ao fazer login: Credenciais invalidas"));
