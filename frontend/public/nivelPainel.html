@@ -312,7 +312,7 @@
         <input type="text" id="rioOutro" placeholder="Digite o nome do rio" style="display:none;" />
 
         <label for="nivel">Nível (m)</label>
-        <input type="number" step="0.01" id="nivel" placeholder="Ex: 27.52">
+        <input type="number" step="0.01" id="nivel" min="0" step="0.01" placeholder="Ex: 27.52">
 
         <label for="data">Data da medição</label>
         <input type="date" id="data">
@@ -364,7 +364,7 @@
       <input type="text" id="editRio">
 
       <label>Nível</label>
-      <input type="number" step="0.01" id="editNivel">
+      <input type="number" step="0.01" min="0" id="editNivel">
 
       <label>Data</label>
       <input type="date" id="editData">
@@ -460,8 +460,14 @@
       const nivel = parseFloat(document.getElementById("nivel").value);
       const data = document.getElementById("data").value;
 
-      if (!local || !selectRio || (selectRio === "Outros" && !outro) || isNaN(nivel) || !data) {
+      if (!local || !selectRio || (selectRio === "Outros" && !outro) || !Number.isFinite(nivel) || !data) {
         msgEl.textContent = "Preencha todos os campos corretamente.";
+        msgEl.style.color = "var(--danger)";
+        return;
+      }
+
+      if (nivel < 0) {
+        msgEl.textContent = "Informe um nível maior ou igual a zero.";
         msgEl.style.color = "var(--danger)";
         return;
       }
@@ -607,8 +613,13 @@
       const nivel = parseFloat(document.getElementById("editNivel").value);
       const data = document.getElementById("editData").value;
 
-      if (!rio || isNaN(nivel) || !data) {
+      if (!rio || !Number.isFinite(nivel) || !data) {
         showToast("Preencha todos os campos da edição.", false);
+        return;
+      }
+
+      if (nivel < 0) {
+        showToast("Informe um nível maior ou igual a zero.", false);
         return;
       }
 
