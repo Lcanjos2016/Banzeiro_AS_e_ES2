@@ -1,15 +1,27 @@
-# Suíte de testes - AV3 BANZEIRO
+# Suíte e documentação AV3 — BANZEIRO
 
-Os casos de teste foram reorganizados por identificador, sem concentrar cenários diferentes em um único arquivo.
+Esta pasta organiza a implementação e a execução dos 19 casos de teste definidos na AV2.
 
 ## Organização
 
-- `casos/CT-001.md` a `casos/CT-019.md`: um documento por caso de teste da AV2.
-- `frontend/src/tests/av3/CT-XXX.test.js`: um arquivo Jest para cada CT que possui automação parcial.
-- `frontend/src/tests/regressao/`: testes auxiliares de interface e serviços, fora dos 19 CTs.
-- `backend/tests/`: cada cenário auxiliar do backend em arquivo independente.
+- `casos/CT-001.md` a `casos/CT-019.md`: especificação individual dos 19 casos.
+- `matriz-rastreabilidade.md`: relação requisito → caso AV2 → código/execução → status.
+- `analise-consistencia-fontes.md`: conferência entre Requisitos, Plano AV1, AV2, AV3 e código.
+- `plano-execucao.md`: ambiente e procedimentos.
+- `inspecao-tecnica.md`: lacunas e riscos identificados por inspeção estática.
+- `relatorio-execucao.md`: síntese dos resultados efetivamente obtidos.
 
-O índice está em `casos/README.md` e a matriz de rastreabilidade em `matriz-rastreabilidade.md`.
+## Código automatizado
+
+### Frontend — CTs AV2
+`frontend/src/tests/av3/` contém um arquivo Jest por cenário automatizado:
+CT-001, CT-002, CT-003, CT-004, CT-005, CT-006, CT-007 e CT-015.
+
+### Testes auxiliares de regressão
+`frontend/src/tests/regressao/` contém testes que não correspondem diretamente aos 19 CTs da AV2.
+
+### Backend
+`backend/tests/` contém os testes auxiliares de rota e alertas; estes não devem ser contabilizados como CTs da AV2.
 
 ## Como executar
 
@@ -18,20 +30,21 @@ Frontend:
 cd frontend
 npm ci
 npm test -- --watchAll=false
+npm run build
 ```
 
 Backend:
 ```bash
 cd backend
 npm ci
-npm test -- --runInBand
+npm test
 ```
 
-## Critério de registro
+## Regras de status
 
-Um CT só é aprovado depois da execução integral das pré-condições, entradas, passos e resultados esperados da AV2. Testes com mocks validam apenas a resposta simulada e não comprovam integração real com Firebase ou OpenWeather.
+- **Aprovado/Reprovado:** apenas após executar o cenário na extensão declarada e comparar todos os resultados esperados.
+- **Bloqueado:** execução impedida por condição de segurança, dado de referência ou participante indisponível.
+- **Não executado:** ainda não há evidência de execução do cenário completo.
+- **Parcial:** existe automação relacionada, mas não há comprovação integral do CT AV2.
 
-Os CTs sem automação permanecem documentados como pendentes/bloqueados. Não há testes vazios ou fictícios para simular cobertura.
-
-
-A suíte foi reorganizada em arquivos individuais por cenário; a execução de validação foi solicitada após essa alteração.
+Mocks validam apenas respostas simuladas. Não comprovam integração real com Firebase, Open-Meteo/OpenWeather ou comportamento em produção.

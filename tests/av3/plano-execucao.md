@@ -1,24 +1,29 @@
-# Plano de execução dos testes - AV3 BANZEIRO
+# Plano de execução da AV3 — BANZEIRO
 
 ## 1. Objetivo
+Executar a suíte definida na AV2, preservar os 19 identificadores CT-001 a CT-019 e produzir evidências reproduzíveis, conforme o Plano de Teste da AV1 e os critérios da AV3.
 
-Executar a suíte automatizada disponível no projeto BANZEIRO, ampliar a cobertura dos casos da AV2 e registrar resultados reproduzíveis.
+## 2. Escopo
+A aplicação web BANZEIRO e os cenários da AV2. Aplicativo mobile e exclusão administrativa de usuários permanecem fora do escopo conforme Plano AV1. Casos que dependem de fonte oficial, pesquisa de cidade, cache, sincronização, participantes ou autorização devem ser classificados com seu impedimento até haver condições adequadas.
 
-## 2. Ambientes e ferramentas
-
-| Elemento | Configuração identificada |
+## 3. Ambiente observado no CI
+| Item | Valor confirmado pelo GitHub Actions |
 |---|---|
-| Frontend | React 18, React Scripts 5 |
-| Testes frontend | Jest, React Testing Library, jest-dom |
-| Backend | Node.js, Express |
+| Executor | GitHub Actions |
+| Sistema operacional | Ubuntu 26.04.1 LTS |
+| Node.js | 20.20.2 |
+| npm | 10.8.2 |
+| Frontend | React 18 / React Scripts 5 |
+| Testes frontend | Jest e React Testing Library |
+| Backend | Node.js / Express |
 | Testes backend | Jest e Supertest |
-| Persistência | Firebase / Cloud Firestore |
-| Serviço meteorológico | OpenWeather |
-| Repositório | GitHub |
-| Integração contínua | GitHub Actions |
+| Persistência do código | Cloud Firestore |
+| Serviço meteorológico observado no código | OpenWeather |
+| Repositório | GitHub, branch `testes/av3-banzeiro` |
 
-## 3. Comandos
+O Plano AV1 descreve workstation Windows 11, Chrome/Firefox e Node 26.13.1 como ambiente planejado. Esses itens não são equivalentes ao executor CI. O relatório deve declarar ambos separadamente e não afirmar execução manual local sem evidência.
 
+## 4. Comandos reproduzíveis
 Frontend:
 ```bash
 cd frontend
@@ -31,33 +36,26 @@ Backend:
 ```bash
 cd backend
 npm ci
-npm test -- --runInBand
+npm test
 ```
 
-## 4. Preparação
+## 5. Preparação e segurança
+1. Utilizar ambiente de homologação separado da produção.
+2. Identificar commit/build e versão funcional do produto.
+3. Usar contas e dados fictícios.
+4. Para testes integrados, preparar projeto Firebase de teste e permissões controladas.
+5. Não executar CT-009/010/017 em base de produção enquanto as regras Firestore não forem verificadas e restringidas.
+6. Não publicar chaves, tokens ou credenciais em logs e documentos.
+7. Definir fonte oficial/endpoint da integração meteorológica antes do CT-008.
+8. Definir fontes, tolerâncias e pares de dados antes do CT-013.
+9. Preparar cinco participantes e questionário antes do CT-014.
+10. Preparar rede controlável e mecanismo de simulação de API antes de CT-011/016.
 
-1. Trabalhar na branch `testes/av3-banzeiro`.
-2. Não usar contas ou dados pessoais reais.
-3. Manter credenciais e chaves de serviço fora dos arquivos versionados.
-4. Usar mocks para testes unitários e de componentes.
-5. Para testes integrados, preparar projeto Firebase de teste e contas controladas.
-6. Registrar commit, versão, navegador, data e ambiente.
-7. Capturar logs e imagens dos resultados relevantes.
+## 6. Regras de evidência
+Para cada CT registrar ID, requisito, data/hora, executor, commit/build, ambiente, conta/perfil, massa de dados, entradas, passos realizados, resultado observado, status e evidências. Reprovado exige esperado versus observado, reprodução e defeito associado. Bloqueado/não executado exige justificativa específica.
 
-## 5. Critério de avaliação
+## 7. Critérios
+Aprovar cada caso somente se todos os resultados esperados AV2 forem observados. A meta de taxa de aprovação do Plano AV1 é ≥95% dos casos efetivamente executados, calculada como aprovados ÷ executados (aprovados + reprovados) ×100; bloqueados e não executados ficam fora do denominador e permanecem no total planejado. A conclusão global também depende de cobertura dos requisitos e ausência de defeitos críticos em aberto, conforme AV1.
 
-Cada execução deve ser comparada às condições e aos resultados esperados do CT correspondente. Um teste com mock pode aprovar somente o comportamento coberto por aquele mock e suas asserções; não comprova integração externa real.
-
-## 6. Registro dos resultados
-
-| ID | Data | Ambiente / versão | Resultado | Evidência | Observações |
-|---|---|---|---|---|---|
-| CT-001 a CT-019 | Preencher após execução | Preencher | Não executado | A coletar | Não presumir aprovação |
-
-## 7. Restrições e riscos
-
-- A suíte atual não cobre integralmente os 19 CTs.
-- A consulta meteorológica utiliza coordenadas fixas no serviço encontrado.
-- A previsão horária é limitada aos itens retornados pela API, com recorte de até oito registros no código atual.
-- O painel administrativo deve ser testado isoladamente e em projeto Firebase não produtivo.
-- Regras de precisão, limites hidrológicos e prazo de sincronização precisam de critérios oficiais para serem mensuráveis.
+## 8. Limitações documentadas
+Mocks não comprovam integração real. CT-008, CT-010, CT-011, CT-013, CT-014, CT-016, CT-017, CT-018 e CT-019 dependem de preparação manual/integrada, fonte/dados, segurança ou participantes, conforme matriz.

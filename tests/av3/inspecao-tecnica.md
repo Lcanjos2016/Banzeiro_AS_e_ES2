@@ -1,34 +1,32 @@
 # Inspeção técnica do código para a AV3
 
-**Natureza:** inspeção estática da branch `main`, complementada pela suíte executada no GitHub Actions.  
-**Limite:** as observações abaixo foram identificadas pela leitura dos arquivos-fonte. Não equivalem a uma execução manual no navegador nem a uma operação real no Firebase/OpenWeather.
+**Tipo de atividade:** inspeção estática da implementação na branch `testes/av3-banzeiro`. Esta seção não representa execução manual de cada CT.
 
-## Achados relevantes para os casos da AV2
+| CT | Arquivos e achado | Consequência / classificação |
+|---|---|---|
+| CT-005 | Login agora verifica `emailVerified`, faz signOut quando falso e mostra mensagem; existe teste unitário com Auth simulado. | Correção implementada e coberta por teste unitário. O envio/clique de link e estado real do Firebase ainda exigem teste integrado. |
+| CT-006 | `weatherService.js` usa coordenadas fixas de Itacoatiara e OpenWeather; Dashboard usa CITY fixa, não seleciona Manaus e não informa timestamp de atualização. | CT-006 não demonstrado em seu cenário AV2; cobertura do mapeamento de resposta é parcial. |
+| CT-007 | Endpoint OpenWeather de previsão a cada três horas e serviço recorta oito itens; componente renderiza apenas o que recebe. | Não cumpre nem comprova 24 períodos de 00h–23h. |
+| CT-008 | Código usa OpenWeather, enquanto Plano AV1 nomeia Open-Meteo e AV2 exige serviço oficial configurado/documentado. | Divergência de fonte: CT-008 não executado até decisão formal e contrato de API. |
+| CT-009 | Painel registra valor/data informado pelo operador; não há timestamp automático de atualização nem teste integrado de persistência/consulta por usuário comum. | CT-009 pendente de homologação. |
+| CT-010 | Painel HTML público não mostra autenticação. `firestore.rules` versionado permite read/write global. | Risco crítico se regras publicadas forem iguais. CT bloqueado; verificar regras ativas e corrigir autorização antes de teste. |
+| CT-011 | Dashboard carrega dados apenas no efeito inicial; não foi localizado listener `online`, cache ou retry automático. | CT-011 não comprovado/implementado no fluxo examinado. |
+| CT-012 | Interface apresenta ícones/textos, mas não há laudo de contraste WCAG. | Pendente de medição visual. |
+| CT-013 | Não há amostra pareada independente nem memória de cálculo. | Bloqueado por falta de dados e tolerâncias. |
+| CT-014 | Não há evidência de sessões com cinco participantes. | Bloqueado por atividade humana pendente. |
+| CT-015 | Cadastro agora exige nome, e-mail em formato válido, senha mínima de seis caracteres e confirmação correspondente. Testes Jest cobrem quatro entradas inválidas. | Correção implementada e cobertura unitária ampliada; ainda falta verificar ausência de registro em Firestore real. |
+| CT-016 | Serviço não tem cache/fallback específico, não verifica `response.ok`; Dashboard exibe mensagem genérica em rejeição. | CT-016 não comprovado; comportamento esperado de cache/recovery não está implementado. |
+| CT-017 | Painel permite `parseFloat` e não rejeita explicitamente nível negativo nem define `min=0`. | Possível defeito funcional; precisa de reprodução isolada e validação de regra física oficial. |
+| CT-018 | Não há testes para link expirado ou já utilizado. | Pendente de conta/link de homologação. |
+| CT-019 | Dashboard não tem campo de pesquisa; serviço usa coordenadas fixas. | Fluxo do caso não localizado e CT pendente. |
 
-| Caso | Arquivo observado | Achado estático | Consequência para o teste |
-|---|---|---|---|
-| CT-005 | `frontend/src/components/Login.js` | O login chama `signInWithEmailAndPassword` e redireciona pelo e-mail, mas não verifica `user.emailVerified`. | O código não implementa o bloqueio descrito no CT-005. Requer teste com conta não verificada em ambiente de teste; não declarar aprovado. |
-| CT-006 | `frontend/src/services/weatherService.js`; `frontend/src/components/Dashboard.js` | A consulta usa coordenadas fixas (latitude/longitude) e o dashboard não oferece seleção/pesquisa de localidade nesse fluxo. O serviço não registra horário da última atualização. | O cenário AV2 pede Manaus-AM selecionada e exibição do horário. O código não demonstra esse fluxo completo. |
-| CT-007 | `frontend/src/services/weatherService.js`; `frontend/src/components/dashboard/HourlyForecastCard.js` | A chamada utiliza o endpoint de previsão de 5 dias da OpenWeather e limita o resultado a oito itens. A interface exibe os itens retornados, sem implementação de 24 posições horárias 00h–23h nem destaque explícito da hora atual. | Cobertura do requisito RF09 não demonstrada; CT-007 permanece pendente. |
-| CT-008 | `frontend/src/services/weatherService.js` | A fonte configurada no serviço é OpenWeather. O repositório não evidencia configuração de API de órgão meteorológico oficial nem identificação da fonte na interface/logs. | A integração com a fonte definida no CT-008 não está comprovada. |
-| CT-009 | `frontend/public/nivelPainel.html` | Há gravação de registros no Firestore. A entrada de data é fornecida pelo operador; não há evidência de registro automático de data/hora da atualização no formato solicitado pelo caso. | É necessário validar persistência, data/hora e consulta com usuário comum em ambiente Firebase de teste. |
-| CT-010 | `frontend/public/nivelPainel.html`; `firestore.rules` | O HTML público do painel não contém controle de autenticação visível no código examinado. As regras versionadas permitem leitura e escrita em todos os documentos sem condição de usuário. | Risco crítico de autorização. Não testar gravação em produção. O CT-010 não deve ser aprovado sem corrigir e validar regras de segurança em ambiente isolado. |
-| CT-011 | `frontend/src/components/Dashboard.js`; `frontend/src/services/weatherService.js` | Os dados são carregados no efeito inicial do dashboard. Não foi localizado listener de evento `online`, mecanismo de cache ou rotina explícita de sincronização automática após reconexão. | O comportamento esperado no CT-011 não está implementado/demonstrado. |
-| CT-012 | `frontend/src/components/dashboard/WeatherCard.js`; estilos do dashboard | Há ícones e textos na interface, mas não há medição de contraste registrada nem evidência de verificação de compreensão sem depender de cor. | Exige inspeção com ferramenta WCAG e evidência visual; permanece pendente. |
-| CT-013 | Serviços meteorológico/hidrológico | Não foi localizado conjunto de 50 registros oficiais pareados nem rotina de cálculo da taxa de precisão. | Exige dados de referência, tolerâncias definidas e memória de cálculo; permanece pendente. |
-| CT-014 | Interface do dashboard | Não existe evidência de estudo com cinco participantes, medição de tempo ou questionário de avaliação. | Exige teste de usabilidade com participantes reais; permanece pendente. |
-| CT-015 | `frontend/src/components/Register.js` | Nome não é obrigatório e não há campo de confirmação de senha. O código valida senha com pelo menos seis caracteres e exige cidade, além dos atributos HTML required em e-mail/senha. | O caso AV2 pede nome vazio, e-mail malformado, senha curta e confirmação diferente. A aplicação atual não permite executar exatamente a entrada de confirmação diferente; cobertura parcial. |
-| CT-016 | `frontend/src/services/weatherService.js`; `frontend/src/components/Dashboard.js` | O serviço não verifica explicitamente `response.ok` e não há fallback/cache implementado. O dashboard trata rejeições com mensagem genérica. | Não comprova mensagem específica, exibição de cache e atualização após restabelecimento esperadas no CT-016. |
-| CT-017 | `frontend/public/nivelPainel.html` | A validação do salvamento confere campos vazios e `isNaN(nivel)`, mas não rejeita explicitamente nível negativo. O campo number não define atributo `min`. | Possível defeito: valor negativo pode ser aceito pelo código do cliente. Deve ser reproduzido somente em ambiente de teste com Firebase isolado. |
-| CT-019 | `frontend/src/services/weatherService.js`; `frontend/src/components/Dashboard.js` | O serviço trabalha com coordenadas fixas; não foi localizado campo de pesquisa de localidade no fluxo do dashboard analisado. | O cenário de localidade inexistente não tem fluxo correspondente; permanece pendente. |
+## Risco de segurança prioritário
+O arquivo `firestore.rules` versionado concede leitura e escrita globais. Não é possível concluir apenas pelo repositório que essas regras estão implantadas atualmente, mas se estiverem, o risco é crítico. Verificar no Firebase Console antes de testes. Não alterar para regras baseadas em claims sem confirmar como o administrador é provisionado e testá-las no projeto de homologação.
 
-## Observação de segurança prioritária
+## Divergências de arquitetura e configuração
+- Plano AV1 menciona Firebase Realtime Database; o código consultado usa Cloud Firestore.
+- Plano AV1 menciona Open-Meteo; o código usa OpenWeather.
+- Plano AV1 planeja Windows/Node 26.13.1; CI efetivo utiliza Ubuntu/Node 20.20.2.
+- Não há uma versão única de produto verificável no código apresentado; o AV1 referencia 3.0.0. Até criar tag/build, vincular resultados ao commit efetivamente testado.
 
-O arquivo `firestore.rules` versionado contém uma regra global que libera `read` e `write` para qualquer requisição. Isso representa risco de acesso e alteração não autorizados aos dados do Firestore caso essas regras estejam publicadas no projeto utilizado. A inspeção do repositório, sozinha, não comprova quais regras estão atualmente implantadas no Firebase. A confirmação deve ser feita no console do Firebase, e a validação deve ocorrer com dados de teste.
-
-## Como interpretar estes achados
-
-- **Inspeção estática:** conclusão obtida pela leitura do código.
-- **Teste automatizado:** execução de uma asserção automatizada, geralmente com serviços simulados.
-- **Teste integrado/manual:** validação com aplicação, conta, serviço externo e dados reais de homologação.
-- Uma inspeção estática pode revelar lacunas e riscos, mas não deve ser registrada como execução aprovada de um CT.
+Essas divergências devem permanecer explícitas no relatório, sem ser corrigidas por suposição.
