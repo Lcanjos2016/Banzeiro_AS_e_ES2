@@ -680,6 +680,8 @@
       await signOut(auth);
     });
 
+    let deniedAttempt = false;
+
     onAuthStateChanged(auth, async (user) => {
       const isAdmin = Boolean(
         user &&
@@ -689,12 +691,28 @@
       );
 
       if (user && !isAdmin) {
+        deniedAttempt = true;
         await signOut(auth);
         painelConteudo.style.display = "none";
         btnEntrar.style.display = "block";
         btnSair.style.display = "none";
+        authEmail.style.display = "block";
+        authPassword.style.display = "block";
         authMsg.textContent = "Acesso não autorizado. Somente administrador com e-mail verificado pode acessar o painel.";
         authMsg.style.color = "var(--danger)";
+        return;
+      }
+
+      if (!user && deniedAttempt) {
+        deniedAttempt = false;
+        painelConteudo.style.display = "none";
+        btnEntrar.style.display = "block";
+        btnSair.style.display = "none";
+        authEmail.style.display = "block";
+        authPassword.style.display = "block";
+        authMsg.textContent = "Acesso não autorizado. Somente administrador com e-mail verificado pode acessar o painel.";
+        authMsg.style.color = "var(--danger)";
+        tabelaBody.innerHTML = "";
         return;
       }
 
