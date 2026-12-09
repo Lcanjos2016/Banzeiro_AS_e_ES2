@@ -44,12 +44,13 @@ npm test
 2. Identificar commit/build e versão funcional do produto.
 3. Usar contas e dados fictícios.
 4. Para testes integrados, preparar projeto Firebase de teste e permissões controladas.
-5. Não executar CT-009/010/017 em base de produção enquanto as regras Firestore não forem verificadas e restringidas.
+5. As regras Firestore da branch restringem leitura e escrita de níveis. Antes de CT-009/010/017, validar no Firebase Emulator ou projeto de homologação; não executar em produção.
 6. Não publicar chaves, tokens ou credenciais em logs e documentos.
 7. Definir fonte oficial/endpoint da integração meteorológica antes do CT-008.
 8. Definir fontes, tolerâncias e pares de dados antes do CT-013.
 9. Preparar cinco participantes e questionário antes do CT-014.
 10. Preparar rede controlável e mecanismo de simulação de API antes de CT-011/016.
+11. Confirmar que a conta administradora utilizada pelas regras e pelo painel é a conta de teste autorizada, verificada por e-mail.
 
 ## 6. Regras de evidência
 Para cada CT registrar ID, requisito, data/hora, executor, commit/build, ambiente, conta/perfil, massa de dados, entradas, passos realizados, resultado observado, status e evidências. Reprovado exige esperado versus observado, reprodução e defeito associado. Bloqueado/não executado exige justificativa específica.
