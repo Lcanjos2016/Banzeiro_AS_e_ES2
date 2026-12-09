@@ -48,3 +48,6 @@ npm test
 - **Parcial:** existe automação relacionada, mas não há comprovação integral do CT AV2.
 
 Mocks validam apenas respostas simuladas. Não comprovam integração real com Firebase, Open-Meteo/OpenWeather ou comportamento em produção.
+
+
+**Revisão cruzada AV1–AV3:** consulte `analise-consistencia-fontes.md` para as divergências entre requisitos, planejamento, casos AV2 e implementação. Cada CT possui uma especificação detalhada em `casos/CT-XXX.md`.
