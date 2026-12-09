@@ -28,7 +28,7 @@ CT-001, CT-002, CT-003, CT-004, CT-005, CT-006, CT-007 e CT-015.
 Frontend:
 ```bash
 cd frontend
-npm ci
+npm install
 npm test -- --watchAll=false
 npm run build
 ```
@@ -39,6 +39,10 @@ cd backend
 npm ci
 npm test
 ```
+
+## Segurança e homologação
+
+A branch inclui autenticação do painel, regras Firestore restritivas e validação de nível não negativo. Essas regras ainda não foram implantadas nem validadas no Firebase Emulator/homologação. Não executar CT-009, CT-010 ou CT-017 na base de produção.
 
 ## Regras de status
 
